@@ -1,11 +1,11 @@
 .member-archive-section {
-    padding: 72px 24px 100px;
+    padding: var(--section-space) var(--page-gutter);
     background: #faf9f6;
 }
 
 .member-archive-container {
     width: 100%;
-    max-width: 1180px;
+    max-width: var(--content-width);
     margin: 0 auto;
 }
 
@@ -28,13 +28,13 @@
     padding: 15px 18px;
 
     border: 1px solid #d9d9d9;
-    border-radius: 10px;
+    border-radius: var(--radius-small);
 
     background: white;
     color: #171717;
 
     font: inherit;
-    font-size: 15px;
+    font-size: 16px;
 }
 
 .member-archive-search:focus {
@@ -67,8 +67,7 @@
 
 .member-year-eyebrow {
     margin: 0 0 7px;
-
-    color: #d89f00;
+    color: var(--nssa-blue);
 
     font-size: 11px;
     font-weight: 800;
@@ -95,11 +94,12 @@
 
 .member-list {
     width: 100%;
-
-    border-top: 2px solid #2c20a5;
+    border-top: 1px solid var(--nssa-blue);
     border-bottom: 1px solid #dddddd;
 
     background: white;
+
+    border-radius: var(--radius-small);
 }
 
 .member-list-header,
@@ -111,6 +111,8 @@
     gap: 18px;
 
     align-items: center;
+
+    padding: 24px 20px;
 }
 
 .member-list-header {
@@ -128,7 +130,7 @@
 
 .member-list-row {
     min-height: 82px;
-    padding: 18px 20px;
+    padding: 24px 20px;
 
     border-top: 1px solid #e8e8e8;
 
@@ -184,7 +186,7 @@
 .member-list-phone a:hover,
 .member-list-email a:hover,
 .member-list-linkedin a:hover {
-    color: #d89f00;
+    color: #21177f;
 }
 
 .member-list-phone span,
@@ -195,7 +197,7 @@
     line-height: 1.5;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1150px) {
     .member-list-header {
         display: none;
     }
@@ -214,28 +216,28 @@
 
     .member-list-role::before {
         content: 'Role: ';
-        color: #888888;
+        color: #626262;
         font-weight: 500;
     }
 
     .member-list-graduation::before {
         content: 'Graduation Year: ';
-        color: #888888;
+        color: #626262;
     }
 
     .member-list-phone::before {
         content: 'Phone Number: ';
-        color: #888888;
+        color: #626262;
     }
 
     .member-list-email::before {
         content: 'Email: ';
-        color: #888888;
+        color: #626262;
     }
 
     .member-list-linkedin::before {
         content: 'LinkedIn: ';
-        color: #888888;
+        color: #626262;
     }
 }
 
@@ -279,3 +281,7 @@
     }
 
 }
+
+.member-list-row > div { min-width: 0; overflow-wrap: anywhere; }
+.member-list-row a { text-decoration: underline; text-decoration-color: #cbc7e8; text-underline-offset: 4px; }
+.member-year-heading h2 { font-size: clamp(26px, 3vw, 32px); }

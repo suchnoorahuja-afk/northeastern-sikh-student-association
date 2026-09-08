@@ -254,7 +254,7 @@ function Applications() {
           <div className="involvement-path-grid">
             <Link
               to="/schedule"
-              className="involvement-path"
+              className="involvement-path involvement-path-events"
             >
               <span>01</span>
 
@@ -292,7 +292,7 @@ function Applications() {
               )}
               target="_blank"
               rel="noopener noreferrer"
-              className="involvement-path"
+              className="involvement-path involvement-path-mailing"
             >
               <span>03</span>
 

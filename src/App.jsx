@@ -2,6 +2,7 @@ import {
   lazy,
   Suspense,
   useEffect,
+  useRef,
   useState,
 } from 'react'
 import {
@@ -29,6 +30,7 @@ const NotFound = lazy(() => import('./pages/NotFound'))
 
 function SiteLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const menuButtonRef = useRef(null)
 
   useEffect(() => {
     if (!menuOpen) return undefined
@@ -36,6 +38,7 @@ function SiteLayout() {
     function handleEscape(event) {
       if (event.key === 'Escape') {
         setMenuOpen(false)
+        menuButtonRef.current?.focus()
       }
     }
 
@@ -66,10 +69,12 @@ function SiteLayout() {
               src="/nssa-logo.png"
               alt="Sikh Student Association at Northeastern"
             />
+            <span className="nav-wordmark" aria-hidden="true">SSAN</span>
           </Link>
 
           <button
             type="button"
+            ref={menuButtonRef}
             className="nav-menu-button"
             aria-label={
               menuOpen
