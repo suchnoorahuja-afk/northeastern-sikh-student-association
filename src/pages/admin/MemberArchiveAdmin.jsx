@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase'
+import { getArchiveComingSoon, setArchiveComingSoon } from '../../lib/archiveSettings'
+import './MemberArchiveAdmin.css'
 import { normalizeExternalUrl } from '../../lib/externalUrls'
 import { safeExternalUrl } from '../../lib/externalUrls'
 import {
@@ -17,6 +19,33 @@ const MEMBER_HEADERS = [
 ]
 
 function MemberArchiveAdmin({ onContentChange }) {
+    const [comingSoon, setComingSoon] = useState(null)
+    const [savingVisibility, setSavingVisibility] = useState(false)
+    const [visibilityMessage, setVisibilityMessage] = useState('')
+
+    useEffect(() => {
+        let active = true
+        getArchiveComingSoon().then((value) => {
+            if (active) setComingSoon(value)
+        }).catch(() => {
+            if (active) setVisibilityMessage('Could not load page visibility. Check your connection and confirm the Member Archive database setup is complete, then reload.')
+        })
+        return () => { active = false }
+    }, [])
+
+    async function toggleComingSoon() {
+        setSavingVisibility(true)
+        setVisibilityMessage('')
+        try {
+            const saved = await setArchiveComingSoon(!comingSoon)
+            setComingSoon(saved)
+            setVisibilityMessage(saved ? 'Saved. Visitors will see Coming soon.' : 'Saved. The member archive is visible to visitors.')
+        } catch {
+            setVisibilityMessage('Could not save page visibility. Check your connection and admin permissions, then try again.')
+        } finally {
+            setSavingVisibility(false)
+        }
+    }
     const [previewMembers, setPreviewMembers] =
         useState([])
 
@@ -374,6 +403,23 @@ function MemberArchiveAdmin({ onContentChange }) {
 
     return (
         <section className="admin-section">
+            <div className="admin-current-card">
+                <h3>Member Archive visibility</h3>
+                <p>Show Coming soon while you prepare the archive. You can still upload and publish members below. Turn this off when you are ready to show them.</p>
+                <button
+                    type="button"
+                    role="switch"
+                    aria-checked={comingSoon === true}
+                    aria-label="Show Coming soon on the Member Archive page"
+                    className="archive-visibility-switch"
+                    disabled={comingSoon === null || savingVisibility}
+                    onClick={toggleComingSoon}
+                >
+                    <span className="archive-switch-track" aria-hidden="true"><span /></span>
+                    <span>{savingVisibility ? 'Saving...' : comingSoon === null ? 'Visibility unavailable' : `Coming soon: ${comingSoon ? 'On' : 'Off'}`}</span>
+                </button>
+                <p className="admin-message" role="status">{visibilityMessage}</p>
+            </div>
             <div className="admin-section-header">
                 <div>
                     <p className="section-eyebrow">
@@ -543,7 +589,7 @@ function MemberArchiveAdmin({ onContentChange }) {
                 <div className="admin-current-header">
                     <div>
                         <p className="section-eyebrow">
-                            CURRENTLY LIVE
+                            {comingSoon ? 'SAVED MEMBERS (HIDDEN FROM PAGE)' : 'CURRENTLY LIVE'}
                         </p>
 
                         <h3>

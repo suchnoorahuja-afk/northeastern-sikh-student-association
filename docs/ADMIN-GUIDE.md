@@ -72,4 +72,7 @@ Test every submitted link in a new tab. Do not publish private forms, edit links
 - Do not weaken RLS, Storage policies, or authentication to bypass an error.
 - Escalate repeated failures to a technical maintainer with the time, browser, action, and safe screenshot.
 - For accidental replacement/deletion, stop editing and use the latest backup and deployment/ownership contacts.
+# Member Archive Coming soon switch
+
+In **Member Archive**, enable **Coming soon** to hide the public archive while uploading. Changes save immediately; disable it when ready to show members. Uploading does not automatically disable Coming soon. Initial database setup is described in [Member Archive visibility setup](MEMBER-ARCHIVE-VISIBILITY.md).
 

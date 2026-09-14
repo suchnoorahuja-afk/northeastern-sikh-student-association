@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { getMemberArchive } from '../lib/memberArchive'
+import { getArchiveComingSoon } from '../lib/archiveSettings'
 import { safeExternalUrl } from '../lib/externalUrls'
 import './MemberArchive.css'
 
@@ -8,10 +9,14 @@ function MemberArchive() {
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [comingSoon, setComingSoon] = useState(false)
 
   useEffect(() => {
     async function loadMembers() {
       try {
+        const hidden = await getArchiveComingSoon()
+        setComingSoon(hidden)
+        if (hidden) return
         const data = await getMemberArchive()
         setMembers(data)
       } catch (error) {
@@ -74,6 +79,25 @@ function MemberArchive() {
       }
     )
   }, [filteredMembers])
+
+  if (loading || error || comingSoon) {
+    return (
+      <main className="inner-page">
+        <section className="page-hero">
+          <p className="section-eyebrow">OUR COMMUNITY</p>
+          <h1>Member Archive</h1>
+          {loading ? <p role="status">Loading member archive...</p> : error ? (
+            <p role="alert">{error}</p>
+          ) : (
+            <>
+              <h2>Coming soon</h2>
+              <p>We are updating our member archive. Check back soon to explore our community.</p>
+            </>
+          )}
+        </section>
+      </main>
+    )
+  }
 
   return (
     <main className="inner-page">
