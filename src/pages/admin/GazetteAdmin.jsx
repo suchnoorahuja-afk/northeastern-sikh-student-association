@@ -465,10 +465,7 @@ function GazetteAdmin({ onContentChange }) {
     <section className="admin-section">
       <div className="admin-section-heading">
         <div>
-          <p className="section-eyebrow">
-            SIKH GAZETTE
-          </p>
-          <h2>Manage Gazette Issues</h2>
+          <h2>Add an issue</h2>
           <p>
             Upload a PDF up to {MAX_PDF_UPLOAD_LABEL}. The first page is
             automatically saved as a fast-loading cover image.
@@ -553,10 +550,7 @@ function GazetteAdmin({ onContentChange }) {
 
       <div className="admin-section-heading">
         <div>
-          <p className="section-eyebrow">
-            PUBLISHED ISSUES
-          </p>
-          <h2>Current Gazette Archive</h2>
+          <h2>Published issues</h2>
           <p>
             {missingCoverCount > 0
               ? `${missingCoverCount} existing issue(s) still need a saved cover image.`

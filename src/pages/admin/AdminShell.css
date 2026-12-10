@@ -1,0 +1,332 @@
+/* Admin dashboard shell: one sidebar, quiet panels, rule-separated lists.
+   Scoped to .admin-shell so the public site is untouched. */
+
+.admin-page-signed-in {
+    min-height: 0;
+    padding: 28px 24px 80px;
+    background: var(--paper, #faf6ef);
+}
+
+.admin-shell {
+    max-width: 1180px;
+    margin: 0 auto;
+    color: var(--ink, #1f1b1a);
+}
+
+/* Top bar */
+.admin-bar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 28px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--rule, #ddd1bf);
+}
+
+.admin-bar-title {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 19px;
+    font-weight: 600;
+}
+
+.admin-bar-user {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    color: var(--ink-muted, #6e6562);
+    font-size: 14px;
+}
+
+.admin-shell .admin-logout {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--brand);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+/* Layout */
+.admin-layout {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr);
+    gap: 40px;
+    align-items: start;
+}
+
+.admin-nav ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.admin-nav button {
+    width: 100%;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 12px;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--ink-soft, #4d4644);
+    font: inherit;
+    font-size: 15px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.admin-nav button:hover {
+    background: var(--paper-deep, #f0e7d8);
+    color: var(--ink, #1f1b1a);
+}
+
+.admin-nav button[aria-current='page'] {
+    background: var(--brand-tint, #f6e9e8);
+    color: var(--brand-deep, #5c0a0e);
+    font-weight: 600;
+}
+
+.admin-nav button:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 1px;
+}
+
+.admin-nav-count {
+    color: var(--ink-muted, #6e6562);
+    font-size: 13px;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+}
+
+.admin-main-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.admin-shell .admin-main-head h1 {
+    margin: 0;
+    color: var(--ink, #1f1b1a);
+    font-family: var(--serif);
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.admin-main-head a {
+    color: var(--brand);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* Panels */
+.admin-shell .admin-section,
+.admin-shell .admin-dashboard-card {
+    margin: 0;
+    padding: 28px 32px;
+    background: var(--paper-white, #fffcf7);
+    border: 1px solid var(--rule, #ddd1bf);
+    border-radius: 4px;
+    box-shadow: none;
+}
+
+.admin-shell .admin-dashboard-card + .admin-dashboard-card {
+    margin-top: 20px;
+}
+
+.admin-shell .admin-section .admin-current-card {
+    margin-top: 32px;
+    padding: 28px 0 0;
+    border: 0;
+    border-top: 1px solid var(--rule, #ddd1bf);
+    background: none;
+    box-shadow: none;
+}
+
+.admin-shell .admin-section > .admin-current-card:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    padding-bottom: 28px;
+    margin-bottom: 28px;
+    border-top: 0;
+    border-bottom: 1px solid var(--rule, #ddd1bf);
+}
+
+.admin-shell .admin-section-heading,
+.admin-shell .admin-section-header {
+    margin-bottom: 18px;
+    align-items: flex-start;
+}
+
+/* Type */
+.admin-shell .admin-main h2 {
+    margin: 0 0 6px;
+    color: var(--ink, #1f1b1a);
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.admin-shell .admin-main h3 {
+    color: var(--ink, #1f1b1a);
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.admin-shell .admin-card-description,
+.admin-shell .admin-section-heading > div > p,
+.admin-shell .admin-section-header > div > p {
+    max-width: 62ch;
+    margin: 0 0 18px;
+    color: var(--ink-muted, #6e6562);
+    font-size: 15px;
+    line-height: 1.55;
+}
+
+.admin-shell .section-eyebrow {
+    margin: 0 0 2px;
+    color: var(--ink-muted, #6e6562);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+
+.admin-count {
+    color: var(--ink-muted, #6e6562);
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 400;
+}
+
+/* Buttons that were loud outlines */
+.admin-shell .admin-secondary-button {
+    padding: 8px 14px;
+    border: 1px solid #cdbfa9;
+    border-radius: 4px;
+    background: var(--paper-white, #fffcf7);
+    color: var(--ink, #1f1b1a);
+    font-weight: 600;
+}
+
+.admin-shell .admin-secondary-button:hover {
+    border-color: var(--brand);
+    background: var(--paper-white, #fffcf7);
+    color: var(--brand);
+}
+
+/* Upload boxes */
+.admin-shell .excel-upload-box {
+    margin-top: 0;
+    padding: 20px;
+    border: 1px dashed #cdbfa9;
+    border-radius: 4px;
+    background: var(--paper, #faf6ef);
+}
+
+.admin-shell .excel-upload-box label {
+    color: var(--ink, #1f1b1a);
+    font-weight: 600;
+}
+
+/* Lists become rule-separated rows instead of stacked cards */
+.admin-shell .admin-list,
+.admin-shell .gazette-admin-list,
+.admin-shell .eboard-admin-list {
+    gap: 0;
+    margin-top: 8px;
+    border-top: 1px solid var(--rule, #ddd1bf);
+}
+
+.admin-shell .admin-list-item,
+.admin-shell .gazette-admin-item,
+.admin-shell .eboard-admin-member {
+    padding: 16px 0;
+    border: 0;
+    border-bottom: 1px solid var(--rule, #ddd1bf);
+    border-radius: 0;
+    background: none;
+}
+
+.admin-shell .admin-list-content h3,
+.admin-shell .gazette-admin-item h3,
+.admin-shell .eboard-admin-member-info h3 {
+    margin: 0 0 4px;
+    font-size: 17px;
+}
+
+/* Form fields: quieter borders, same focus ring */
+.admin-shell .admin-form input,
+.admin-shell .admin-form textarea,
+.admin-shell .admin-form select,
+.admin-shell .eboard-admin-form input,
+.admin-shell .gazette-admin-form input,
+.admin-shell .gazette-admin-form textarea {
+    padding: 10px 12px;
+    border-color: #cdbfa9;
+    border-radius: 4px;
+    background: #fff;
+}
+
+.admin-shell .admin-form label,
+.admin-shell .eboard-admin-form label,
+.admin-shell .gazette-admin-form label {
+    font-weight: 600;
+}
+
+.admin-shell .admin-table-wrapper {
+    border-radius: 0;
+    box-shadow: none;
+}
+
+/* Narrow screens: the sidebar becomes a scrolling row */
+@media (max-width: 860px) {
+    .admin-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+    }
+
+    .admin-nav {
+        min-width: 0;
+    }
+
+    .admin-nav ul {
+        display: flex;
+        gap: 4px;
+        overflow-x: auto;
+        padding-bottom: 4px;
+    }
+
+    .admin-nav button {
+        white-space: nowrap;
+    }
+
+    .admin-shell .admin-section,
+    .admin-shell .admin-dashboard-card {
+        padding: 22px 18px;
+    }
+}
+
+@media (max-width: 560px) {
+    .admin-bar {
+        flex-direction: column;
+        gap: 6px;
+    }
+}
+
+.admin-shell .admin-main a:not(.button) {
+    color: var(--brand);
+    text-underline-offset: 3px;
+}

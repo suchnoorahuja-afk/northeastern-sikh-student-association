@@ -7,6 +7,16 @@ import EBoardAdmin from './admin/EBoardAdmin'
 import MemberArchiveAdmin from './admin/MemberArchiveAdmin'
 import InvolvementAdmin from './admin/InvolvementAdmin'
 import GalleryAdmin from './admin/GalleryAdmin'
+import './admin/AdminShell.css'
+
+const ADMIN_SECTIONS = [
+    { id: 'schedule', label: 'Schedule', path: '/schedule', component: ScheduleAdmin },
+    { id: 'gazette', label: 'Sikh Gazette', path: '/gazette', component: GazetteAdmin },
+    { id: 'eboard', label: 'E-Board', path: '/eboard', component: EBoardAdmin },
+    { id: 'archive', label: 'Member Archive', path: '/archive', component: MemberArchiveAdmin },
+    { id: 'involvement', label: 'Get Involved', path: '/applications', component: InvolvementAdmin },
+    { id: 'gallery', label: 'Photo Gallery', path: '/gallery', component: GalleryAdmin },
+]
 
 function Admin() {
     const [email, setEmail] = useState('')
@@ -159,14 +169,10 @@ function Admin() {
                         alt="SSAN crest"
                     />
 
-                    <p className="section-eyebrow">
-                        SSAN ADMIN
-                    </p>
-
-                    <h1>Admin Login</h1>
+                    <h1>Website admin</h1>
 
                     <p className="admin-description">
-                        Sign in to manage SSAN website content.
+                        For SSAN board members.
                     </p>
 
                     <form
@@ -219,272 +225,83 @@ function Admin() {
         )
     }
 
+    const counts = {
+        schedule: eventCount,
+        gazette: gazetteCount,
+        eboard: eboardCount,
+        archive: archiveCount,
+        involvement: involvementCount,
+        gallery: galleryCount,
+    }
+    const current =
+        ADMIN_SECTIONS.find((section) => section.id === activeSection) ||
+        ADMIN_SECTIONS[0]
+    const ActiveAdmin = current.component
+
     return (
-        <main className="admin-page">
-            <div className="admin-dashboard">
-                <div className="admin-dashboard-header">
-                    <div>
-                        <p className="section-eyebrow">
-                            SSAN ADMIN
-                        </p>
+        <main className="admin-page admin-page-signed-in">
+            <div className="admin-shell">
+                <header className="admin-bar">
+                    <p className="admin-bar-title">Website admin</p>
 
-                        <h1>Website Dashboard</h1>
+                    <p className="admin-bar-user">
+                        <span>{session.user.email}</span>
 
-                        <p>
-                            Signed in as {session.user.email}
-                        </p>
+                        <button
+                            type="button"
+                            className="admin-logout"
+                            onClick={handleLogout}
+                        >
+                            Sign out
+                        </button>
+                    </p>
+                </header>
+
+                <div className="admin-layout">
+                    <nav className="admin-nav" aria-label="Admin sections">
+                        <ul>
+                            {ADMIN_SECTIONS.map((section) => (
+                                <li key={section.id}>
+                                    <button
+                                        type="button"
+                                        aria-current={
+                                            section.id === current.id
+                                                ? 'page'
+                                                : undefined
+                                        }
+                                        onClick={() =>
+                                            setActiveSection(section.id)
+                                        }
+                                    >
+                                        <span>{section.label}</span>
+                                        <span className="admin-nav-count">
+                                            {counts[section.id]}
+                                        </span>
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
+                    </nav>
+
+                    <div className="admin-main">
+                        <div className="admin-main-head">
+                            <h1>{current.label}</h1>
+
+                            <a
+                                href={current.path}
+                                target="_blank"
+                                rel="noreferrer"
+                            >
+                                View page
+                            </a>
+                        </div>
+
+                        <ActiveAdmin
+                            key={current.id}
+                            onContentChange={loadDashboardCounts}
+                        />
                     </div>
-
-                    <button
-                        type="button"
-                        className="admin-logout"
-                        onClick={handleLogout}
-                    >
-                        Sign Out
-                    </button>
                 </div>
-
-                <div className="admin-summary-grid">
-                    <button
-                        type="button"
-                        className="admin-summary-card"
-                        onClick={() =>
-                            setActiveSection('schedule')
-                        }
-                    >
-                        <span className="admin-summary-label">
-                            SCHEDULE
-                        </span>
-
-                        <strong>{eventCount}</strong>
-
-                        <span>
-                            Event{eventCount !== 1 ? 's' : ''} Live
-                        </span>
-                    </button>
-
-                    <button
-                        type="button"
-                        className="admin-summary-card"
-                        onClick={() =>
-                            setActiveSection('gazette')
-                        }
-                    >
-                        <span className="admin-summary-label">
-                            SIKH GAZETTE
-                        </span>
-
-                        <strong>{gazetteCount}</strong>
-
-                        <span>
-                            Issue{gazetteCount !== 1 ? 's' : ''}
-                        </span>
-                    </button>
-
-                    <button
-                        type="button"
-                        className="admin-summary-card"
-                        onClick={() =>
-                            setActiveSection('eboard')
-                        }
-                    >
-                        <span className="admin-summary-label">
-                            E-BOARD
-                        </span>
-
-                        <strong>{eboardCount}</strong>
-
-                        <span>
-                            Member{eboardCount !== 1 ? 's' : ''}
-                        </span>
-                    </button>
-
-                    <button
-                        type="button"
-                        className="admin-summary-card"
-                        onClick={() =>
-                            setActiveSection('archive')
-                        }
-                    >
-                        <span className="admin-summary-label">
-                            MEMBER ARCHIVE
-                        </span>
-
-                        <strong>{archiveCount}</strong>
-
-                        <span>
-                            Former Member
-                            {archiveCount !== 1 ? 's' : ''}
-                        </span>
-                    </button>
-
-                    <button
-                        type="button"
-                        className="admin-summary-card"
-                        onClick={() =>
-                            setActiveSection('involvement')
-                        }
-                    >
-                        <span className="admin-summary-label">
-                            GET INVOLVED
-                        </span>
-
-                        <strong>{involvementCount}</strong>
-
-                        <span>
-                            Opportunit
-                            {involvementCount === 1
-                                ? 'y'
-                                : 'ies'}
-                        </span>
-                    </button>
-
-                    <button
-                        type="button"
-                        className="admin-summary-card"
-                        onClick={() =>
-                            setActiveSection('gallery')
-                        }
-                    >
-                        <span className="admin-summary-label">
-                            PHOTO GALLERY
-                        </span>
-
-                        <strong>{galleryCount}</strong>
-
-                        <span>
-                            Photo{galleryCount !== 1 ? 's' : ''} Live
-                        </span>
-                    </button>
-                </div>
-
-                <div className="admin-tabs">
-                    <button
-                        type="button"
-                        aria-pressed={activeSection === 'schedule'}
-                        className={
-                            activeSection === 'schedule'
-                                ? 'admin-tab active'
-                                : 'admin-tab'
-                        }
-                        onClick={() =>
-                            setActiveSection('schedule')
-                        }
-                    >
-                        Schedule
-                    </button>
-
-                    <button
-                        type="button"
-                        aria-pressed={activeSection === 'gazette'}
-                        className={
-                            activeSection === 'gazette'
-                                ? 'admin-tab active'
-                                : 'admin-tab'
-                        }
-                        onClick={() =>
-                            setActiveSection('gazette')
-                        }
-                    >
-                        Sikh Gazette
-                    </button>
-
-                    <button
-                        type="button"
-                        aria-pressed={activeSection === 'eboard'}
-                        className={
-                            activeSection === 'eboard'
-                                ? 'admin-tab active'
-                                : 'admin-tab'
-                        }
-                        onClick={() =>
-                            setActiveSection('eboard')
-                        }
-                    >
-                        E-Board
-                    </button>
-
-                    <button
-                        type="button"
-                        aria-pressed={activeSection === 'archive'}
-                        className={
-                            activeSection === 'archive'
-                                ? 'admin-tab active'
-                                : 'admin-tab'
-                        }
-                        onClick={() =>
-                            setActiveSection('archive')
-                        }
-                    >
-                        Member Archive
-                    </button>
-
-                    <button
-                        type="button"
-                        aria-pressed={activeSection === 'involvement'}
-                        className={
-                            activeSection === 'involvement'
-                                ? 'admin-tab active'
-                                : 'admin-tab'
-                        }
-                        onClick={() =>
-                            setActiveSection('involvement')
-                        }
-                    >
-                        Get Involved
-                    </button>
-
-                    <button
-                        type="button"
-                        aria-pressed={activeSection === 'gallery'}
-                        className={
-                            activeSection === 'gallery'
-                                ? 'admin-tab active'
-                                : 'admin-tab'
-                        }
-                        onClick={() =>
-                            setActiveSection('gallery')
-                        }
-                    >
-                        Photo Gallery
-                    </button>
-                </div>
-
-                {activeSection === 'schedule' && (
-                    <ScheduleAdmin
-                        onContentChange={loadDashboardCounts}
-                    />
-                )}
-
-                {activeSection === 'gazette' && (
-                    <GazetteAdmin
-                        onContentChange={loadDashboardCounts}
-                    />
-                )}
-
-                {activeSection === 'eboard' && (
-                    <EBoardAdmin
-                        onContentChange={loadDashboardCounts}
-                    />
-                )}
-
-                {activeSection === 'archive' && (
-                    <MemberArchiveAdmin
-                        onContentChange={loadDashboardCounts}
-                    />
-                )}
-
-                {activeSection === 'involvement' && (
-                    <InvolvementAdmin
-                        onContentChange={loadDashboardCounts}
-                    />
-                )}
-
-                {activeSection === 'gallery' && (
-                    <GalleryAdmin
-                        onContentChange={loadDashboardCounts}
-                    />
-                )}
             </div>
         </main>
     )

@@ -213,20 +213,15 @@ function InvolvementAdmin({ onContentChange }) {
         <section className="admin-section">
             <div className="admin-section-header">
                 <div>
-                    <p className="section-eyebrow">
-                        GET INVOLVED
-                    </p>
-
                     <h2>
                         {editingId
-                            ? 'Edit Opportunity'
-                            : 'Add Opportunity'}
+                            ? 'Edit opportunity'
+                            : 'Add an opportunity'}
                     </h2>
 
                     <p>
-                        Manage applications, sign-ups, leadership
-                        opportunities, and other ways students can
-                        get involved with SSAN.
+                    Applications, sign-ups and other ways students can
+                    get involved.
                     </p>
                 </div>
             </div>
@@ -345,10 +340,6 @@ function InvolvementAdmin({ onContentChange }) {
             <div className="admin-current-card">
                 <div className="admin-current-header">
                     <div>
-                        <p className="section-eyebrow">
-                            CURRENTLY LIVE
-                        </p>
-
                         <h3>
                             {opportunities.length}{' '}
                             Opportunit

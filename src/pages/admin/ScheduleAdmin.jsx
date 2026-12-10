@@ -333,8 +333,7 @@ function ScheduleAdmin() {
             <div className="admin-dashboard-card">
                 <div className="admin-section-heading">
                     <div>
-                        <p className="section-eyebrow">SCHEDULE</p>
-                        <h2>Schedule Management</h2>
+                        <h2>Upload a schedule</h2>
                     </div>
 
                     <button
@@ -347,8 +346,8 @@ function ScheduleAdmin() {
                 </div>
 
                 <p className="admin-card-description">
-                    Upload an Excel schedule, review the events, and
-                    publish them to the website.
+                    Fill in the Excel template, upload it, check the
+                    preview, then publish.
                 </p>
 
                 <div className="excel-upload-box">
@@ -381,8 +380,6 @@ function ScheduleAdmin() {
                     <>
                         <div className="schedule-preview-header">
                             <div>
-                                <p className="section-eyebrow">PREVIEW</p>
-
                                 <h3>
                                     {scheduleRows.length} Event
                                     {scheduleRows.length !== 1 ? 's' : ''}{' '}
@@ -440,8 +437,7 @@ function ScheduleAdmin() {
             </div>
 
             <div className="admin-dashboard-card admin-current-card">
-                <p className="section-eyebrow">CURRENTLY LIVE</p>
-                <h2>Published Schedule</h2>
+                <h2>On the website now</h2>
 
                 {currentEventsLoading && (
                     <p className="admin-card-description">

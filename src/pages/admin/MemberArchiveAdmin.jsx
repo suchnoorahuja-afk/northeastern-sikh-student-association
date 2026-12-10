@@ -422,13 +422,7 @@ function MemberArchiveAdmin({ onContentChange }) {
             </div>
             <div className="admin-section-header">
                 <div>
-                    <p className="section-eyebrow">
-                        MEMBER ARCHIVE
-                    </p>
-
-                    <h2>
-                        Manage Former Members
-                    </h2>
+                    <h2>Upload former members</h2>
 
                     <p>
                         Upload an Excel spreadsheet
@@ -588,10 +582,6 @@ function MemberArchiveAdmin({ onContentChange }) {
             <div className="admin-current-card">
                 <div className="admin-current-header">
                     <div>
-                        <p className="section-eyebrow">
-                            {comingSoon ? 'SAVED MEMBERS (HIDDEN FROM PAGE)' : 'CURRENTLY LIVE'}
-                        </p>
-
                         <h3>
                             {liveMembers.length}{' '}
                             Former Member

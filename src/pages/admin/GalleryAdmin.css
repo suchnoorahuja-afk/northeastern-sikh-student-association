@@ -1,95 +1,41 @@
-.gallery-admin-form {
-    margin-top: 28px;
-}
-
-.gallery-admin-grid {
-    margin-top: 24px;
-    display: grid;
-    grid-template-columns:
-        repeat(auto-fill, minmax(220px, 1fr));
-    gap: 18px;
-}
-
-.gallery-admin-item {
-    overflow: hidden;
-    background: white;
-    border: 1px solid #e7e7e7;
-    border-radius: 12px;
-}
-
-.gallery-admin-item>img {
-    width: 100%;
-    height: 190px;
-    display: block;
-    object-fit: cover;
-}
-
-.gallery-admin-item-content {
-    padding: 14px;
-}
-
-.gallery-admin-item-content>p {
-    margin: 0 0 12px;
-    color: var(--nssa-gray);
-    font-size: 13px;
-    line-height: 1.5;
-}
-
-.gallery-admin-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.gallery-admin-actions .admin-secondary-button {
-    min-width: 44px;
-    padding: 10px 12px;
-}
-
-.gallery-admin-actions .admin-delete-button {
-    margin-left: auto;
-}
-
-@media (max-width: 600px) {
-    .gallery-admin-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .gallery-admin-item>img {
-        height: auto;
-    }
-
-    .gallery-admin-actions {
-        width: 100%;
-    }
-
-    .gallery-admin-actions .admin-delete-button {
-        margin-left: 0;
-    }
-}
-
-/* How-to card: the gallery is managed from Google Drive */
-.gallery-drive-notice {
-    margin-bottom: 32px;
-    border-left: 3px solid var(--brand-gold);
-}
-
-.gallery-drive-notice h3 {
-    margin: 0 0 12px;
-}
-
-.gallery-drive-notice ul {
-    margin: 0 0 20px;
-    padding-left: 20px;
-    color: var(--nssa-gray);
+.gallery-admin-intro {
+    max-width: 62ch;
+    margin: 0 0 10px;
+    color: var(--ink-soft, #4d4644);
     line-height: 1.6;
 }
 
-.gallery-drive-notice li + li {
-    margin-top: 6px;
+.gallery-admin-small {
+    font-size: 14px;
+    color: var(--ink-muted, #6e6562);
 }
 
-.gallery-admin-actions .button {
-    min-height: 40px;
-    padding: 8px 16px;
+.gallery-admin-grid {
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 20px 14px;
+}
+
+.gallery-admin-item img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    display: block;
+    object-fit: cover;
+    background: var(--paper-deep, #f0e7d8);
+}
+
+.gallery-admin-item p {
+    margin: 6px 0 0;
+    color: var(--ink-muted, #6e6562);
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.gallery-admin-tag {
+    margin-right: 6px;
+    color: var(--brand);
+    font-weight: 600;
 }

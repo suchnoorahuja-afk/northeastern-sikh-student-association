@@ -11,6 +11,9 @@ const DRIVE_FOLDER_URL =
 const SYNC_RUNS_URL =
     'https://github.com/suchnoorahuja-afk/northeastern-sikh-student-association/actions/workflows/sync-drive-photos.yml'
 
+// The homepage cover rotates through the first photos (HERO_PHOTO_COUNT in Home.jsx).
+const HOMEPAGE_PHOTO_COUNT = 6
+
 function GalleryAdmin() {
     const [photos, setPhotos] = useState([])
     const [loading, setLoading] = useState(true)
@@ -28,86 +31,36 @@ function GalleryAdmin() {
 
     return (
         <section className="admin-section">
-            <div className="admin-section-heading">
-                <div>
-                    <p className="section-eyebrow">
-                        PHOTO GALLERY
-                    </p>
+            <p className="gallery-admin-intro">
+                Photos come from the{' '}
+                <a href={DRIVE_FOLDER_URL} target="_blank" rel="noreferrer">
+                    SSAN Website Photos folder
+                </a>{' '}
+                in Google Drive. Add or delete a photo there and the website
+                follows within the hour, newest first. A file&rsquo;s Drive
+                description becomes its caption.
+            </p>
 
-                    <h2>Gallery</h2>
+            <p className="gallery-admin-intro gallery-admin-small">
+                Need it sooner? Open the{' '}
+                <a href={SYNC_RUNS_URL} target="_blank" rel="noreferrer">
+                    photo sync on GitHub
+                </a>{' '}
+                and choose Run workflow.
+            </p>
 
-                    <p className="admin-card-description">
-                        The gallery is managed from Google Drive. It
-                        mirrors the <strong>SSAN Website Photos</strong>{' '}
-                        folder once an hour, newest photos first.
-                    </p>
-                </div>
-            </div>
-
-            <div className="admin-current-card gallery-drive-notice">
-                <h3>How to update the gallery</h3>
-
-                <ul>
-                    <li>
-                        <strong>Add a photo:</strong> upload it to the
-                        Drive folder. It appears on the website within
-                        about an hour, at the start of the gallery. The
-                        newest photo is also the homepage cover.
-                    </li>
-                    <li>
-                        <strong>Remove a photo:</strong> delete it from
-                        the Drive folder. It comes off the website at the
-                        next sync.
-                    </li>
-                    <li>
-                        <strong>Caption:</strong> add a description to
-                        the file in Drive (right-click → File information
-                        → Details).
-                    </li>
-                    <li>
-                        <strong>Publish right away:</strong> open the sync
-                        on GitHub and click <em>Run workflow</em>.
-                    </li>
-                </ul>
-
-                <div className="gallery-admin-actions">
-                    <a
-                        href={DRIVE_FOLDER_URL}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="button button-blue"
-                    >
-                        Open the Drive folder
-                    </a>
-
-                    <a
-                        href={SYNC_RUNS_URL}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="button button-outline"
-                    >
-                        Sync history on GitHub
-                    </a>
-                </div>
-            </div>
-
-            {error && (
-                <p className="admin-error">{error}</p>
-            )}
+            {error && <p className="admin-error-message">{error}</p>}
 
             <div className="admin-current-card">
-                <p className="section-eyebrow">
-                    CURRENTLY LIVE
-                </p>
-
                 <h2>
-                    Gallery Photos{photos.length > 0 && ` (${photos.length})`}
+                    On the website now
+                    {photos.length > 0 && (
+                        <span className="admin-count"> {photos.length}</span>
+                    )}
                 </h2>
 
                 {loading && (
-                    <p className="admin-card-description">
-                        Loading gallery...
-                    </p>
+                    <p className="admin-card-description">Loading…</p>
                 )}
 
                 {!loading && !error && photos.length === 0 && (
@@ -117,12 +70,9 @@ function GalleryAdmin() {
                 )}
 
                 {!loading && photos.length > 0 && (
-                    <div className="gallery-admin-grid">
+                    <ol className="gallery-admin-grid">
                         {photos.map((photo, index) => (
-                            <article
-                                className="gallery-admin-item"
-                                key={photo.id}
-                            >
+                            <li className="gallery-admin-item" key={photo.id}>
                                 <img
                                     src={photo.image_url}
                                     alt={
@@ -133,17 +83,19 @@ function GalleryAdmin() {
                                     loading="lazy"
                                 />
 
-                                <div className="gallery-admin-item-content">
+                                {(index < HOMEPAGE_PHOTO_COUNT || photo.caption) && (
                                     <p>
-                                        {index === 0 && (
-                                            <strong>Homepage cover · </strong>
+                                        {index < HOMEPAGE_PHOTO_COUNT && (
+                                            <span className="gallery-admin-tag">
+                                                Homepage
+                                            </span>
                                         )}
-                                        {photo.caption || `Photo ${index + 1}`}
+                                        {photo.caption}
                                     </p>
-                                </div>
-                            </article>
+                                )}
+                            </li>
                         ))}
-                    </div>
+                    </ol>
                 )}
             </div>
         </section>

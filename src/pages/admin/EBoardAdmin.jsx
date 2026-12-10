@@ -408,20 +408,11 @@ function EBoardAdmin() {
     return (
         <>
             <div className="admin-dashboard-card">
-                <p className="section-eyebrow">
-                    E-BOARD
-                </p>
-
                 <h2>
                     {editingMember
-                        ? 'Edit E-Board Member'
-                        : 'Add E-Board Member'}
+                        ? 'Edit member'
+                        : 'Add a member'}
                 </h2>
-
-                <p className="admin-card-description">
-                    Manage the people displayed on
-                    the SSAN E-Board page.
-                </p>
 
                 <form
                     className="eboard-admin-form"
@@ -534,11 +525,7 @@ function EBoardAdmin() {
             </div>
 
             <div className="admin-dashboard-card admin-current-card">
-                <p className="section-eyebrow">
-                    CURRENTLY LIVE
-                </p>
-
-                <h2>Current E-Board</h2>
+                <h2>On the website now</h2>
 
                 <p className="admin-card-description">
                     Members appear on the public
