@@ -107,11 +107,11 @@ function SiteLayout() {
           >
             <NavLink to="/" end className={navLinkClass} onClick={() => setMenuOpen(false)}>Home</NavLink>
             <NavLink to="/schedule" className={navLinkClass} onClick={() => setMenuOpen(false)}>Schedule</NavLink>
-            <NavLink to="/gurdwaras" className={navLinkClass} onClick={() => setMenuOpen(false)}>Gurdwaras</NavLink>
             <NavLink to="/eboard" className={navLinkClass} onClick={() => setMenuOpen(false)}>E-Board</NavLink>
             <NavLink to="/gazette" className={navLinkClass} onClick={() => setMenuOpen(false)}>Sikh Gazette</NavLink>
-            <NavLink to="/archive" className={navLinkClass} onClick={() => setMenuOpen(false)}>Member Archive</NavLink>
             <NavLink to="/gallery" className={navLinkClass} onClick={() => setMenuOpen(false)}>Photo Gallery</NavLink>
+            <NavLink to="/gurdwaras" className={navLinkClass} onClick={() => setMenuOpen(false)}>Gurdwaras</NavLink>
+            <NavLink to="/archive" className={navLinkClass} onClick={() => setMenuOpen(false)}>Member Archive</NavLink>
             <NavLink to="/applications" className={navLinkClass} onClick={() => setMenuOpen(false)}>Get Involved</NavLink>
             <NavLink to="/about" className={navLinkClass} onClick={() => setMenuOpen(false)}>About</NavLink>
           </div>
@@ -200,10 +200,6 @@ function SiteLayout() {
               Schedule
             </Link>
 
-            <Link to="/gurdwaras">
-              Gurdwaras
-            </Link>
-
             <Link to="/eboard">
               E-Board
             </Link>
@@ -212,12 +208,16 @@ function SiteLayout() {
               Sikh Gazette
             </Link>
 
-            <Link to="/archive">
-              Member Archive
-            </Link>
-
             <Link to="/gallery">
               Photo Gallery
+            </Link>
+
+            <Link to="/gurdwaras">
+              Gurdwaras
+            </Link>
+
+            <Link to="/archive">
+              Member Archive
             </Link>
 
             <Link to="/about">
