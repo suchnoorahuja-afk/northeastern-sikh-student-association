@@ -1,5 +1,33 @@
 export const gurdwaras = [
   {
+    id: 'everett',
+    location: 'EVERETT',
+    name: 'Gurdwara Sikh Sangat Boston',
+    address: ['10 Thorndike St', 'Everett, MA 02149'],
+    website: 'https://www.bostonsikhsangat.com/',
+    divans: [
+      {
+        day: 'Friday',
+        programs: [
+          ['6 PM', 'Rehraas Sahib'],
+          ['6:45 PM', 'Youth Kirtan'],
+          ['7:30 PM', 'Ragi Jatha'],
+          ['8:30 PM', 'Anand Sahib & Langar'],
+        ],
+      },
+      {
+        day: 'Sunday',
+        programs: [
+          ['8 AM', 'Asa Di Vaar'],
+          ['9:30 AM', 'Sukhmani Sahib'],
+          ['11 AM', 'Kirtan – Youth and Sangat'],
+          ['12 PM', 'Kirtan – Visiting Raagi'],
+          ['1:30 PM', 'Anand Sahib and Langar'],
+        ],
+      },
+    ],
+  },
+  {
     id: 'westborough',
     location: 'WESTBOROUGH',
     name: 'Gurdwara Sahib, Westborough',
@@ -8,23 +36,21 @@ export const gurdwaras = [
     website: 'https://nessc.org/',
     divans: [
       {
-        day: 'Friday Evening',
+        day: 'Friday',
         programs: [
-          ['6:30–7:00 PM', 'Rehras Sahib'],
-          ['7:00–7:30 PM', 'Sangat Time'],
-          ['7:30–8:00 PM', 'Katha'],
-          ['8:00–8:30 PM', 'Kirtan'],
+          ['6:30 PM', 'Rehraas Sahib'],
+          ['7 PM', 'Sangat Kirtan'],
+          ['8 PM', 'Kirtan'],
           ['8:30 PM', 'Ardas & Hukamnama'],
         ],
       },
       {
-        day: 'Sunday Morning',
+        day: 'Sunday',
         programs: [
-          ['8:30–10:00 AM', 'Asa Di Var'],
-          ['10:00 AM', 'Ardas & Hukamnama'],
-          ['10:15–11:15 AM', 'Sangat Time'],
-          ['11:15 AM–12:00 PM', 'Katha'],
-          ['12:00–12:40 PM', 'Kirtan'],
+          ['8:30 AM', 'Asa Di Vaar'],
+          ['10 AM', 'Ardas & Hukamnama'],
+          ['11:15 AM', 'Katha'],
+          ['12 PM', 'Kirtan'],
           ['12:40 PM', 'Ardas & Hukamnama'],
         ],
       },
@@ -38,36 +64,20 @@ export const gurdwaras = [
     website: 'https://www.gurunanakdarbar.net/',
     divans: [
       {
-        day: 'Sunday Diwan',
-        programs: [['5:00 AM – 2:00 PM', '']],
-      },
-    ],
-  },
-  {
-    id: 'everett',
-    location: 'EVERETT',
-    name: 'Gurudwara Sikh Sangat Boston',
-    address: ['10 Thorndike St', 'Everett, MA 02149'],
-    website: 'https://www.bostonsikhsangat.com/',
-    divans: [
-      {
-        day: 'Friday Evening',
+        day: 'Saturday',
         programs: [
-          ['6:00 PM', 'Rehraas Sahib & Aarti'],
-          ['6:45 PM', 'Kirtan: Youth & Sangat'],
-          ['7:30 PM', 'Kirtan: Visiting Ragi Jatha'],
-          ['8:30 PM', 'Anand Sahib & Langar'],
+          ['4 PM', 'Kirtan & Gurbani Classes'],
+          ['7 PM', 'Classes End'],
         ],
       },
       {
         day: 'Sunday',
         programs: [
-          ['7:00 AM', 'Parkash & Nitnem'],
-          ['8:00 AM', 'Asa Di Vaar'],
-          ['9:30 AM', 'Sukhmani Sahib'],
-          ['11:00 AM', 'Kirtan: Youth & Sangat'],
-          ['12:00 PM', 'Kirtan: Visiting Ragi'],
-          ['1:30 PM', 'Anand Sahib & Langar'],
+          ['8 AM', 'Nitnem'],
+          ['9 AM', 'Sukhmani Sahib'],
+          ['11 AM', 'Youth Kirtan'],
+          ['12 PM', 'Gurbani Lecture'],
+          ['1 PM', 'Langar'],
         ],
       },
     ],
