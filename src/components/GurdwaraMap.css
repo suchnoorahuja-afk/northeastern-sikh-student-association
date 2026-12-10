@@ -1,0 +1,151 @@
+/* Map on the Gurdwaras page (GurdwaraMap.jsx) */
+
+.gmap {
+    margin: 0 0 8px;
+}
+
+.gmap-frame {
+    position: relative;
+    border: 1px solid var(--rule, #ddd1bf);
+    background: var(--paper-deep, #f0e7d8);
+}
+
+.gmap-canvas {
+    height: clamp(320px, 42vw, 460px);
+    background: var(--paper-deep, #f0e7d8);
+    font-family: var(--sans);
+}
+
+/* Quiet the map colours so it sits on the cream page */
+.gmap-canvas .leaflet-tile-pane {
+    filter: grayscale(0.55) sepia(0.12) brightness(1.02) contrast(0.95);
+}
+
+.gmap-status {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    padding: 24px;
+    color: var(--ink-muted, #6e6562);
+    font-size: 15px;
+    text-align: center;
+    pointer-events: none;
+}
+
+/* Pins */
+.gmap-pin span {
+    display: block;
+    width: 22px;
+    height: 22px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: var(--brand);
+    box-shadow: 0 1px 4px rgba(31, 27, 26, 0.45);
+}
+
+.gmap-pin-campus span {
+    border-radius: 4px;
+    background: var(--ink, #1f1b1a);
+}
+
+.gmap-pin:focus-visible {
+    outline: none;
+}
+
+.gmap-pin:focus-visible span {
+    outline: 3px solid var(--brand-gold);
+    outline-offset: 2px;
+}
+
+/* Town labels beside the pins */
+.leaflet-tooltip.gmap-label {
+    padding: 2px 7px;
+    border: 0;
+    border-radius: 3px;
+    background: rgba(255, 252, 247, 0.92);
+    box-shadow: 0 1px 3px rgba(31, 27, 26, 0.25);
+    color: var(--brand-deep);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.leaflet-tooltip.gmap-label::before {
+    display: none;
+}
+
+.leaflet-tooltip.gmap-label-campus {
+    color: var(--ink, #1f1b1a);
+}
+
+/* Popups */
+.gmap .leaflet-popup-content-wrapper {
+    border-radius: 4px;
+    box-shadow: 0 4px 16px rgba(31, 27, 26, 0.2);
+}
+
+.gmap .leaflet-popup-content {
+    margin: 12px 16px;
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.gmap-popup {
+    display: grid;
+    gap: 2px;
+}
+
+.gmap-popup strong {
+    color: var(--ink, #1f1b1a);
+    font-family: var(--serif);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.gmap-popup > span {
+    color: var(--ink-soft, #4d4644);
+}
+
+.gmap-popup-links {
+    display: flex;
+    gap: 14px;
+    margin-top: 6px;
+}
+
+.gmap .gmap-popup-links a {
+    color: var(--brand);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* Key under the map */
+.gmap figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    color: var(--ink-muted, #6e6562);
+    font-size: 14px;
+}
+
+.gmap-key {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--brand);
+}
+
+.gmap-key + .gmap-key,
+.gmap-key:not(:first-child) {
+    margin-left: 12px;
+}
+
+.gmap-key-campus {
+    border-radius: 2px;
+    background: var(--ink, #1f1b1a);
+}

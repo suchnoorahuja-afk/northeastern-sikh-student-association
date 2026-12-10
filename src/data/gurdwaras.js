@@ -1,9 +1,23 @@
+// coordinates: [latitude, longitude] for the map on the Gurdwaras page.
+
+export function directionsUrl(address) {
+  const destination = address.join(', ')
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`
+}
+
+export const northeastern = {
+  name: 'Northeastern University',
+  address: ['360 Huntington Ave', 'Boston, MA 02115'],
+  coordinates: [42.34022, -71.08892],
+}
+
 export const gurdwaras = [
   {
     id: 'everett',
     location: 'EVERETT',
     name: 'Gurdwara Sikh Sangat Boston',
     address: ['10 Thorndike St', 'Everett, MA 02149'],
+    coordinates: [42.39658, -71.06424],
     website: 'https://www.bostonsikhsangat.com/',
     divans: [
       {
@@ -33,6 +47,7 @@ export const gurdwaras = [
     name: 'Gurdwara Sahib, Westborough',
     organization: 'New England Sikh Study Circle (NESSC)',
     address: ['168 Flanders Rd', 'Westborough, MA 01581'],
+    coordinates: [42.27765, -71.55952],
     website: 'https://nessc.org/',
     divans: [
       {
@@ -61,6 +76,8 @@ export const gurdwaras = [
     location: 'MEDFORD',
     name: 'Gurdwara Guru Nanak Darbar',
     address: ['226 Mystic Ave', 'Medford, MA 02155'],
+    coordinates: [42.40751, -71.10275],
+    mapLabelSide: 'left', // Everett is just east; keep the labels apart
     website: 'https://www.gurunanakdarbar.net/',
     divans: [
       {

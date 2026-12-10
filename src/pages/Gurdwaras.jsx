@@ -1,11 +1,7 @@
-import { gurdwaras } from '../data/gurdwaras'
+import GurdwaraMap from '../components/GurdwaraMap'
+import { directionsUrl, gurdwaras } from '../data/gurdwaras'
 import { safeExternalUrl } from '../lib/externalUrls'
 import './Gurdwaras.css'
-
-function directionsUrl(address) {
-  const destination = address.join(', ')
-  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`
-}
 
 function Gurdwaras() {
   return (
@@ -17,8 +13,10 @@ function Gurdwaras() {
       </section>
 
       <div className="gurdwaras-content">
+        <GurdwaraMap />
+
         {gurdwaras.map((gurdwara) => (
-          <section className="gurdwara" key={gurdwara.id} aria-labelledby={`${gurdwara.id}-name`}>
+          <section className="gurdwara" id={gurdwara.id} key={gurdwara.id} aria-labelledby={`${gurdwara.id}-name`}>
             <div className="gurdwara-details">
               <p className="section-eyebrow gurdwara-location">{gurdwara.location}</p>
               <h2 id={`${gurdwara.id}-name`}>{gurdwara.name}</h2>
