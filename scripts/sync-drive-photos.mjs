@@ -4,7 +4,8 @@
 
   Each new image is resized to a web JPEG (EXIF/GPS metadata removed),
   uploaded to the Supabase "gallery" bucket, and added to gallery_photos
-  with is_published = false so an admin approves it before it goes public.
+  and published straight away (set SYNC_REQUIRE_APPROVAL=1 to hold new
+  photos for approval in Admin -> Gallery instead).
   Drive originals are only read, never changed.
 
   Runs from .github/workflows/sync-drive-photos.yml. Required environment:
@@ -15,6 +16,7 @@
   Optional:
     SYNC_MAX_PER_RUN             new photos per run (default 40)
     SYNC_DRY_RUN=1               list what would be imported, change nothing
+    SYNC_REQUIRE_APPROVAL=1      import photos hidden until approved in admin
 
   See docs/GALLERY-DRIVE-SYNC.md.
 */
@@ -49,6 +51,7 @@ function requireEnv(name) {
 
 const dryRun = process.env.SYNC_DRY_RUN === '1'
 const maxPerRun = Number(process.env.SYNC_MAX_PER_RUN) || 40
+const requireApproval = process.env.SYNC_REQUIRE_APPROVAL === '1'
 const folderId = requireEnv('DRIVE_FOLDER_ID')
 const serviceAccount = parseServiceAccount(requireEnv('GOOGLE_SERVICE_ACCOUNT_JSON'))
 const supabaseUrl = normalizeSupabaseUrl(requireEnv('SUPABASE_URL'))
@@ -273,7 +276,7 @@ async function importFile(token, file, displayOrder) {
     caption: captionFrom(file),
     alt_text: null,
     display_order: displayOrder,
-    is_published: false,
+    is_published: !requireApproval,
     drive_file_id: file.id,
   })
 
@@ -332,7 +335,8 @@ async function main() {
   }
 
   console.log(
-    `Done: ${imported} imported and waiting for approval in Admin -> Gallery` +
+    `Done: ${imported} imported` +
+    (requireApproval ? ' and waiting for approval in Admin -> Gallery' : ' and published to the gallery') +
     (failed ? `, ${failed} failed (retried next run)` : '') +
     (pending.length > batch.length ? `; ${pending.length - batch.length} left for later runs.` : '.')
   )
