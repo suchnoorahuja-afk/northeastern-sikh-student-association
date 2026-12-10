@@ -4,7 +4,8 @@
 
   Each run: photos in the folder (and its subfolders) that are not on the
   site are resized to web JPEGs (EXIF/GPS metadata removed), uploaded to the
-  Supabase "gallery" bucket and published; gallery photos that are not in
+  Supabase "gallery" bucket with a small grid thumbnail (drive/thumbs/) and
+  published; gallery photos that are not in
   the folder, including any uploaded by hand, are deleted. Photos are
   ordered newest upload first. Drive originals are only read, never changed.
 
@@ -27,6 +28,12 @@ import sharp from 'sharp'
 
 const MAX_EDGE = 2000
 const JPEG_QUALITY = 82
+// Grid tiles (homepage strip, gallery page, admin) load this smaller copy.
+// The site derives its URL from the photo's, so keep the two paths in step
+// with thumbnailUrl() in src/lib/gallery.js.
+const THUMB_EDGE = 800
+const THUMB_QUALITY = 78
+const THUMB_DIR = 'drive/thumbs'
 const BUCKET = 'gallery'
 
 // Formats sharp can decode directly. Anything else (HEIC/HEIF from
@@ -322,6 +329,45 @@ function captionFrom(file) {
   return description ? description.slice(0, 300) : null
 }
 
+function thumbPath(driveId) {
+  return `${THUMB_DIR}/${driveId}.jpg`
+}
+
+function webJpeg(original, edge, quality) {
+  return sharp(original, { failOn: 'none' })
+    .rotate() // apply EXIF orientation, then metadata is dropped
+    .resize({ width: edge, height: edge, fit: 'inside', withoutEnlargement: true })
+    .jpeg({ quality, mozjpeg: true })
+    .toBuffer()
+}
+
+async function uploadJpeg(path, buffer) {
+  const { error } = await supabase.storage.from(BUCKET).upload(path, buffer, {
+    contentType: 'image/jpeg',
+    cacheControl: '31536000',
+    upsert: true,
+  })
+  if (error) throw error
+}
+
+async function listThumbIds() {
+  const ids = new Set()
+  for (let offset = 0; ; offset += 1000) {
+    const { data, error } = await supabase.storage.from(BUCKET).list(THUMB_DIR, { limit: 1000, offset })
+    if (error) throw supabaseError(error)
+    data.forEach((item) => ids.add(item.name.replace(/\.jpg$/, '')))
+    if (data.length < 1000) return ids
+  }
+}
+
+// Photos synced before thumbnails existed get one on the next run.
+async function addThumbnail(token, file) {
+  const original = await downloadImage(token, file)
+  if (!original) return false
+  await uploadJpeg(thumbPath(file.id), await webJpeg(original, THUMB_EDGE, THUMB_QUALITY))
+  return true
+}
+
 async function importFile(token, file, displayOrder) {
   const original = await downloadImage(token, file)
   if (!original) {
@@ -329,22 +375,10 @@ async function importFile(token, file, displayOrder) {
     return false
   }
 
-  const jpeg = await sharp(original, { failOn: 'none' })
-    .rotate() // apply EXIF orientation, then metadata is dropped
-    .resize({ width: MAX_EDGE, height: MAX_EDGE, fit: 'inside', withoutEnlargement: true })
-    .jpeg({ quality: JPEG_QUALITY, mozjpeg: true })
-    .toBuffer()
-
+  const jpeg = await webJpeg(original, MAX_EDGE, JPEG_QUALITY)
   const path = `drive/${file.id}.jpg`
-
-  const { error: uploadError } = await supabase.storage
-    .from(BUCKET)
-    .upload(path, jpeg, {
-      contentType: 'image/jpeg',
-      cacheControl: '31536000',
-      upsert: true,
-    })
-  if (uploadError) throw uploadError
+  await uploadJpeg(path, jpeg)
+  await uploadJpeg(thumbPath(file.id), await webJpeg(original, THUMB_EDGE, THUMB_QUALITY))
 
   const { data: { publicUrl } } = supabase.storage.from(BUCKET).getPublicUrl(path)
 
@@ -359,7 +393,7 @@ async function importFile(token, file, displayOrder) {
   })
 
   if (insertError) {
-    await supabase.storage.from(BUCKET).remove([path])
+    await supabase.storage.from(BUCKET).remove([path, thumbPath(file.id)])
     throw supabaseError(insertError)
   }
 
@@ -372,7 +406,10 @@ async function removeRows(rows) {
   const { error } = await supabase.from('gallery_photos').delete().in('id', ids)
   if (error) throw supabaseError(error)
 
-  const paths = rows.map((row) => row.image_path).filter(Boolean)
+  const paths = rows.flatMap((row) => [
+    row.image_path,
+    row.drive_file_id && thumbPath(row.drive_file_id),
+  ]).filter(Boolean)
   if (paths.length > 0) {
     const { error: storageError } = await supabase.storage.from(BUCKET).remove(paths)
     if (storageError) {
@@ -388,9 +425,10 @@ async function main() {
   console.log(`Google account: ${serviceAccount.client_email}`)
 
   const token = await getGoogleAccessToken()
-  const [{ files, folderCount, skipped }, rows] = await Promise.all([
+  const [{ files, folderCount, skipped }, rows, thumbIds] = await Promise.all([
     listFolderImages(token),
     getGalleryRows(),
+    listThumbIds(),
   ])
 
   // Newest upload first: it leads the gallery and becomes the homepage cover.
@@ -407,6 +445,7 @@ async function main() {
     }
   }
   const toAdd = files.filter((file) => !rowByDriveId.has(file.id))
+  const needThumbs = files.filter((file) => rowByDriveId.has(file.id) && !thumbIds.has(file.id))
 
   console.log(
     `Drive folder: ${files.length} image(s) across ${folderCount} folder(s). ` +
@@ -429,6 +468,7 @@ async function main() {
   if (dryRun) {
     toAdd.forEach((file) => console.log(`  would add: ${file.name} (${file.mimeType})`))
     toRemove.forEach((row) => console.log(`  would remove: ${row.image_path || `row ${row.id}`}`))
+    if (needThumbs.length) console.log(`  would add thumbnails for ${needThumbs.length} existing photo(s)`)
     return
   }
 
@@ -450,7 +490,19 @@ async function main() {
     console.log(`  removed: ${toRemove.length} photo(s) not in the Drive folder`)
   }
 
-  // 3. Keep existing photos published, in Drive order, with Drive captions.
+  // 3. Thumbnails for photos synced before thumbnails existed.
+  let thumbed = 0
+  for (const file of needThumbs.slice(0, maxPerRun)) {
+    try {
+      if (await addThumbnail(token, file)) thumbed += 1
+    } catch (error) {
+      failed += 1
+      console.error(`  FAILED thumbnail for ${file.name}: ${error.message}`)
+    }
+  }
+  if (thumbed) console.log(`  thumbnails added: ${thumbed}`)
+
+  // 4. Keep existing photos published, in Drive order, with Drive captions.
   let updated = 0
   for (const [driveId, row] of rowByDriveId) {
     const file = files[position.get(driveId)]
@@ -476,7 +528,7 @@ async function main() {
     (left ? `; ${left} more to add on later runs.` : '.')
   )
 
-  if (failed > 0 && added === 0 && updated === 0 && toRemove.length === 0) process.exitCode = 1
+  if (failed > 0 && added === 0 && updated === 0 && thumbed === 0 && toRemove.length === 0) process.exitCode = 1
 }
 
 main().catch((error) => {

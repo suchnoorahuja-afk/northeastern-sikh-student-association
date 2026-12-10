@@ -1,10 +1,24 @@
 import { supabase } from './supabase'
 
-export async function getEvents() {
-  const { data, error } = await supabase
+// upcomingOnly: events from today on (local date); limit: at most this many.
+export async function getEvents({ upcomingOnly = false, limit } = {}) {
+  let query = supabase
     .from('events')
     .select('*')
     .order('event_date', { ascending: true })
+
+  if (upcomingOnly) {
+    const today = new Date()
+    const month = String(today.getMonth() + 1).padStart(2, '0')
+    const day = String(today.getDate()).padStart(2, '0')
+    query = query.gte('event_date', `${today.getFullYear()}-${month}-${day}`)
+  }
+
+  if (limit) {
+    query = query.limit(limit)
+  }
+
+  const { data, error } = await query
 
   if (error) {
     throw error

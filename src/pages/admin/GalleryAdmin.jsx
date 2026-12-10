@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import { getAllGalleryPhotos } from '../../lib/gallery'
+import { getAllGalleryPhotos, thumbnailProps } from '../../lib/gallery'
 import './GalleryAdmin.css'
 
 // The gallery mirrors a Google Drive folder (scripts/sync-drive-photos.mjs,
@@ -74,7 +74,7 @@ function GalleryAdmin() {
                         {photos.map((photo, index) => (
                             <li className="gallery-admin-item" key={photo.id}>
                                 <img
-                                    src={photo.image_url}
+                                    {...thumbnailProps(photo)}
                                     alt={
                                         photo.alt_text ||
                                         photo.caption ||

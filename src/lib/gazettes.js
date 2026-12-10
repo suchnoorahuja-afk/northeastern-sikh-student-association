@@ -1,10 +1,16 @@
 import { supabase } from './supabase'
 
-export async function getGazettes() {
-  const { data, error } = await supabase
+export async function getGazettes({ limit } = {}) {
+  let query = supabase
     .from('gazettes')
     .select('*')
     .order('issue_date', { ascending: false })
+
+  if (limit) {
+    query = query.limit(limit)
+  }
+
+  const { data, error } = await query
 
   if (error) {
     throw error

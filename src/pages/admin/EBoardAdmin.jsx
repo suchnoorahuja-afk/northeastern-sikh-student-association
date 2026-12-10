@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase'
+import { optimizeImageFile } from '../../lib/uploadFiles'
+
+// Portraits show at about 250px wide; 900px covers high-density screens.
+const PORTRAIT_MAX_EDGE = 900
 
 function EBoardAdmin() {
     const [members, setMembers] = useState([])
@@ -111,7 +115,11 @@ function EBoardAdmin() {
         setErrorMessage('')
     }
 
-    async function uploadPhoto(file) {
+    async function uploadPhoto(original) {
+        const file = await optimizeImageFile(original, {
+            maxDimension: PORTRAIT_MAX_EDGE,
+        })
+
         const extension =
             file.name.split('.').pop()?.toLowerCase() ||
             'jpg'
@@ -126,7 +134,7 @@ function EBoardAdmin() {
             await supabase.storage
                 .from('eboard')
                 .upload(filePath, file, {
-                    cacheControl: '3600',
+                    cacheControl: '31536000',
                     upsert: false,
                 })
 
@@ -456,7 +464,7 @@ function EBoardAdmin() {
                         <input
                             id="eboard-photo"
                             type="file"
-                            accept="image/*"
+                            accept="image/jpeg,image/png,image/webp"
                             onChange={handlePhotoChange}
                         />
                     </label>

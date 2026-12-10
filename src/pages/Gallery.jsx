@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-import { getGalleryPhotoPage } from '../lib/gallery'
+import { getGalleryPhotoPage, thumbnailProps } from '../lib/gallery'
 import './Gallery.css'
 
 const GALLERY_BATCH_SIZE = 24
@@ -155,7 +155,7 @@ function Gallery() {
                                     }`}
                             >
                                 <img
-                                    src={photo.image_url}
+                                    {...thumbnailProps(photo)}
                                     alt={
                                         photo.alt_text ||
                                         photo.caption ||

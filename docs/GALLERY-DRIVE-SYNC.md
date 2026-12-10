@@ -30,7 +30,7 @@ Things to know:
   - **Only list what would change**: a dry run that changes nothing.
   - **Allow an empty folder to clear the gallery**: see *Safety* below.
 - The script signs in to Google as the service account `ssan-photo-sync@ssan-website.iam.gserviceaccount.com` (Google Cloud project `ssan-website`). That account has **Viewer** access to the Drive folder only.
-- New photos are uploaded to the Supabase `gallery` bucket as `drive/<Drive file ID>.jpg` and added to `gallery_photos` with `drive_file_id` set. Removed photos are deleted from both the table and the bucket.
+- New photos are uploaded to the Supabase `gallery` bucket as `drive/<Drive file ID>.jpg`, with an 800 px copy at `drive/thumbs/<Drive file ID>.jpg` that the photo grids load, and added to `gallery_photos` with `drive_file_id` set. Removed photos (and their thumbnails) are deleted from both the table and the bucket. Photos synced before thumbnails existed get one on the next run; until then the grids show the full photo.
 - Each run adds at most 40 photos. Bigger uploads finish over the following runs.
 - Database setup: `docs/GALLERY-DRIVE-SYNC.sql`. Visitors can only read rows where `is_published = true`. The `gallery_drive_imports` table it creates is no longer used by the mirror.
 

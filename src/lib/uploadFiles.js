@@ -126,7 +126,9 @@ async function decodeImage(file) {
   }
 }
 
-export async function optimizeImageFile(file) {
+// Validates, then scales the image so its longest side is at most
+// maxDimension and re-encodes it, so pages never download camera originals.
+export async function optimizeImageFile(file, { maxDimension = 2400 } = {}) {
   await validateImageFile(file)
 
   let image
@@ -139,7 +141,6 @@ export async function optimizeImageFile(file) {
     )
   }
 
-  const maxDimension = 2400
   const scale = Math.min(
     1,
     maxDimension / Math.max(image.width, image.height)

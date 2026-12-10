@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react'
-import * as XLSX from 'xlsx'
 import { supabase } from '../../lib/supabase'
+
+// The spreadsheet library is large, so it loads only when someone reads or
+// writes a workbook. formatExcelDate runs after loadXlsx() has resolved.
+let XLSX
+async function loadXlsx() {
+    XLSX ??= await import('xlsx')
+    return XLSX
+}
 
 function ScheduleAdmin() {
     const [scheduleRows, setScheduleRows] = useState([])
@@ -133,8 +140,10 @@ function ScheduleAdmin() {
 
         const reader = new FileReader()
 
-        reader.onload = (readerEvent) => {
+        reader.onload = async (readerEvent) => {
             try {
+                await loadXlsx()
+
                 const data = readerEvent.target.result
 
                 const workbook = XLSX.read(data, {
@@ -229,7 +238,9 @@ function ScheduleAdmin() {
         reader.readAsArrayBuffer(file)
     }
 
-    function downloadTemplate() {
+    async function downloadTemplate() {
+        await loadXlsx()
+
         const templateData = [
             {
                 Date: '9/10/2026',
@@ -266,7 +277,7 @@ function ScheduleAdmin() {
 
         XLSX.writeFile(
             workbook,
-            'NSSA-Schedule-Template.xlsx'
+            'SSAN-Schedule-Template.xlsx'
         )
     }
 

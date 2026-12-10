@@ -4,13 +4,12 @@ import { Link } from 'react-router-dom'
 import {
   getEvents,
   formatEventDate,
-  isCurrentOrUpcomingEvent,
 } from '../lib/events'
 import {
   getGazettes,
   formatGazetteDate,
 } from '../lib/gazettes'
-import { getGalleryPhotoPage } from '../lib/gallery'
+import { getGalleryPhotoPage, thumbnailProps } from '../lib/gallery'
 import { safeExternalUrl } from '../lib/externalUrls'
 
 const pillars = [
@@ -150,18 +149,12 @@ function Home() {
   const [loadingPhotos, setLoadingPhotos] = useState(true)
 
   useEffect(() => {
-    getEvents()
-      .then((data) =>
-        setEvents(
-          data
-            .filter((event) => isCurrentOrUpcomingEvent(event.event_date))
-            .slice(0, 4)
-        )
-      )
+    getEvents({ upcomingOnly: true, limit: 4 })
+      .then(setEvents)
       .catch((error) => console.error('Could not load events:', error))
       .finally(() => setLoadingEvents(false))
 
-    getGazettes()
+    getGazettes({ limit: 1 })
       .then((data) => setLatestGazette(data[0] || null))
       .catch((error) => console.error('Could not load Gazette:', error))
       .finally(() => setLoadingGazette(false))
@@ -308,7 +301,7 @@ function Home() {
           <div className={`hp-photo-grid hp-photo-grid-${galleryPhotos.length}`}>
             {galleryPhotos.map((photo) => (
               <figure key={photo.id}>
-                <img src={photo.image_url} alt={photoAlt(photo)} loading="lazy" />
+                <img {...thumbnailProps(photo)} alt={photoAlt(photo)} loading="lazy" decoding="async" />
                 {photo.caption && <figcaption>{photo.caption}</figcaption>}
               </figure>
             ))}

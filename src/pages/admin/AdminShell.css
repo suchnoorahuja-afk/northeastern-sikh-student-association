@@ -271,9 +271,7 @@
 .admin-shell .admin-form input,
 .admin-shell .admin-form textarea,
 .admin-shell .admin-form select,
-.admin-shell .eboard-admin-form input,
-.admin-shell .gazette-admin-form input,
-.admin-shell .gazette-admin-form textarea {
+.admin-shell .eboard-admin-form input {
     padding: 10px 12px;
     border-color: #cdbfa9;
     border-radius: 4px;
@@ -281,8 +279,7 @@
 }
 
 .admin-shell .admin-form label,
-.admin-shell .eboard-admin-form label,
-.admin-shell .gazette-admin-form label {
+.admin-shell .eboard-admin-form label {
     font-weight: 600;
 }
 

@@ -143,8 +143,7 @@ body {
   color: var(--brand);
 }
 
-.ed-link,
-.text-link {
+.ed-link {
   color: var(--brand);
   font-weight: 600;
   text-decoration: underline;
@@ -157,8 +156,7 @@ body {
   content: ' →';
 }
 
-.ed-link:hover,
-.text-link:hover {
+.ed-link:hover {
   text-decoration-color: currentColor;
 }
 
@@ -219,8 +217,7 @@ body {
   line-height: 1.65;
 }
 
-:is(.section-heading, .about-content, .gazette-copy, .cta-section, .about-page-intro,
-.what-we-do-heading, .archive-heading) h2 {
+:is(.about-page-intro, .what-we-do-heading) h2 {
   font-family: var(--serif);
   font-weight: 600;
   letter-spacing: -0.015em;
