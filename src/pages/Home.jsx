@@ -35,6 +35,112 @@ function photoAlt(photo) {
   return photo.alt_text || photo.caption || 'SSAN community event'
 }
 
+// The cover cycles through the newest gallery photos.
+const HERO_PHOTO_COUNT = 6
+const HERO_SLIDE_MS = 6000
+
+function prefersReducedMotion() {
+  return (
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  )
+}
+
+function HeroSlideshow({ photos }) {
+  // The previous photo stays fully visible underneath while the next one
+  // fades in on top, so the cover is never blank mid-transition.
+  const [slide, setSlide] = useState({ index: 0, previous: null })
+  const { index, previous } = slide
+  // Visitors who ask for reduced motion start paused; anyone can pause.
+  const [paused, setPaused] = useState(prefersReducedMotion)
+  const [held, setHeld] = useState(false) // hover or keyboard focus
+  // Which photos have finished downloading. The others start loading only
+  // after the first has appeared, and the slideshow never switches to a
+  // photo that is not ready, so the cover is never blank.
+  const [loaded, setLoaded] = useState(() => new Set())
+
+  const count = photos.length
+  const playing = count > 1 && loaded.size > 1 && !paused && !held
+
+  useEffect(() => {
+    if (!playing) return undefined
+
+    const timer = window.setInterval(() => {
+      if (document.hidden) return
+      setSlide((current) => {
+        const next = (current.index + 1) % count
+        return loaded.has(next)
+          ? { index: next, previous: current.index }
+          : current
+      })
+    }, HERO_SLIDE_MS)
+
+    return () => window.clearInterval(timer)
+  }, [playing, count, loaded])
+
+  const current = photos[index]
+
+  return (
+    <figure
+      className="hp-intro-figure"
+      onMouseEnter={() => setHeld(true)}
+      onMouseLeave={() => setHeld(false)}
+      onFocus={() => setHeld(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setHeld(false)
+      }}
+    >
+      <div className="hp-slides">
+        {photos.map((photo, i) => {
+          const active = i === index
+          const shouldLoad = i === 0 || loaded.has(0)
+
+          return (
+            <img
+              key={photo.id}
+              src={shouldLoad ? photo.image_url : undefined}
+              alt={active ? photoAlt(photo) : ''}
+              aria-hidden={active ? undefined : true}
+              className={
+                active ? 'is-active' : i === previous ? 'is-previous' : undefined
+              }
+              fetchPriority={i === 0 ? 'high' : 'low'}
+              decoding="async"
+              onLoad={() =>
+                setLoaded((current) =>
+                  current.has(i) ? current : new Set(current).add(i)
+                )
+              }
+            />
+          )
+        })}
+      </div>
+
+      {(current.caption || count > 1) && (
+        <figcaption className="hp-slide-bar">
+          <span className="hp-slide-caption">{current.caption}</span>
+
+          {count > 1 && (
+            <span className="hp-slide-controls">
+              <span className="hp-slide-count" aria-hidden="true">
+                {index + 1} / {count}
+              </span>
+              <button
+                type="button"
+                className="hp-slide-toggle"
+                onClick={() => setPaused((value) => !value)}
+                aria-label={paused ? 'Play photo slideshow' : 'Pause photo slideshow'}
+              >
+                <span aria-hidden="true">{paused ? '▶' : '❚❚'}</span>
+              </button>
+            </span>
+          )}
+        </figcaption>
+      )}
+    </figure>
+  )
+}
+
 function Home() {
   const [events, setEvents] = useState([])
   const [loadingEvents, setLoadingEvents] = useState(true)
@@ -60,14 +166,16 @@ function Home() {
       .catch((error) => console.error('Could not load Gazette:', error))
       .finally(() => setLoadingGazette(false))
 
-    getGalleryPhotoPage(0, 6)
+    getGalleryPhotoPage(0, HERO_PHOTO_COUNT + 5)
       .then((page) => setPhotos(page.photos))
       .catch((error) => console.error('Could not load photos:', error))
       .finally(() => setLoadingPhotos(false))
   }, [])
 
-  const leadPhoto = photos[0]
-  const galleryPhotos = photos.slice(1, 6)
+  // The cover cycles through the newest photos; the strip further down
+  // shows the next few, so no photo appears twice on the page.
+  const heroPhotos = photos.slice(0, HERO_PHOTO_COUNT)
+  const galleryPhotos = photos.slice(HERO_PHOTO_COUNT, HERO_PHOTO_COUNT + 5)
   const gazetteLink = safeExternalUrl(latestGazette?.link)
 
   return (
@@ -105,28 +213,15 @@ function Home() {
           </div>
         </div>
 
-        <figure
-          className={
-            leadPhoto ? 'hp-intro-figure' : 'hp-intro-figure hp-intro-figure-empty'
-          }
-        >
-          {leadPhoto ? (
-            <>
-              <img
-                src={leadPhoto.image_url}
-                alt={photoAlt(leadPhoto)}
-                fetchPriority="high"
-              />
-              {leadPhoto.caption && (
-                <figcaption>{leadPhoto.caption}</figcaption>
-              )}
-            </>
-          ) : (
-            !loadingPhotos && (
+        {heroPhotos.length > 0 ? (
+          <HeroSlideshow photos={heroPhotos} />
+        ) : (
+          <figure className="hp-intro-figure hp-intro-figure-empty">
+            {!loadingPhotos && (
               <img src="/ssan-logo.png" alt="SSAN crest" />
-            )
-          )}
-        </figure>
+            )}
+          </figure>
+        )}
       </section>
 
       {/* Pillars */}

@@ -461,6 +461,78 @@ body {
   line-height: 1.45;
 }
 
+/* Cover slideshow: photos stacked, the active one fades in. */
+.hp-slides {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  background: var(--paper-deep);
+}
+
+.hp-slides img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+.hp-slides img.is-previous {
+  z-index: 1;
+  opacity: 1;
+  transition: none;
+}
+
+.hp-slides img.is-active {
+  z-index: 2;
+  opacity: 1;
+}
+
+.hp-slide-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 36px;
+}
+
+.hp-slide-caption {
+  min-width: 0;
+}
+
+.hp-slide-controls {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+}
+
+.hp-slide-count {
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+}
+
+.hp-slide-toggle {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: var(--paper-white);
+  color: var(--ink);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.hp-slide-toggle:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
 .hp-intro-figure-empty {
   display: grid;
   place-items: center;
@@ -750,7 +822,8 @@ body {
     order: -1;
   }
 
-  .hp-intro-figure img {
+  .hp-intro-figure img,
+  .hp-slides {
     aspect-ratio: 3 / 2;
   }
 
