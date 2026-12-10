@@ -1,30 +1,42 @@
 # Google Drive photo sync
 
-Photos added to the SSAN Google Drive folder **SSAN Website Photos** are published to the website gallery automatically, within about an hour. Anything in that folder becomes public.
+The website gallery **mirrors** the SSAN Google Drive folder **SSAN Website Photos**. Once an hour, a sync:
+
+- **publishes** every photo in the folder that isn't on the website yet;
+- **removes** every gallery photo that isn't in the folder, including any uploaded some other way;
+- **orders** the gallery newest upload first. The newest photo is also the large cover photo on the homepage.
+
+Everything in the folder is public.
 
 ## For e-board members
 
-1. Add photos to the **SSAN Website Photos** folder in Google Drive. Subfolders (for example one per event) and shortcuts to photos are included. Videos are skipped.
-2. Within about an hour, they appear at the end of the public gallery. To publish sooner, run the sync by hand (see below).
-3. To take a photo down, delete it in **Admin → Gallery**. Deleting or moving it in Drive does **not** remove it from the website.
-4. Optional: to give a photo a caption, add a description in Drive (right-click the file → File information → Details → Description) **before** it syncs. Captions and alt text can also be edited in the admin.
+| To… | Do this |
+|---|---|
+| Add a photo | Upload it to the **SSAN Website Photos** folder. It's on the website within about an hour. |
+| Remove a photo | Delete it from the Drive folder. It comes off the website at the next sync. |
+| Caption a photo | In Drive, right-click the file → **File information → Details**, and add a **Description**. The website picks it up at the next sync. |
+| Publish right away | On GitHub: **Actions → Sync Drive photos to gallery → Run workflow**. |
 
 Things to know:
 
-- Originals in Drive are never changed or deleted. The website stores a resized copy of up to 2000 px with location data removed.
-- iPhone HEIC photos are converted automatically.
-- A photo deleted in the admin is never imported again, even if it stays in Drive.
+- Subfolders (for example one per event) and shortcuts to photos are included. Videos and other files are skipped.
+- Originals in Drive are never changed. The website stores a copy resized to at most 2000 px, with location data removed. iPhone HEIC photos are converted.
+- **Admin → Gallery** shows what's live, but photos can't be changed there. Anything changed there would be undone by the next sync.
 - Only add photos that the people in them are comfortable having on a public website.
-
-**Turning approval back on:** in `.github/workflows/sync-drive-photos.yml`, change `SYNC_REQUIRE_APPROVAL: '0'` to `'1'` and commit. New photos then arrive hidden, in **Admin → Gallery → Waiting for Approval**, with Approve and Reject buttons.
 
 ## How it works
 
-- `.github/workflows/sync-drive-photos.yml` runs `scripts/sync-drive-photos.mjs` every hour on GitHub Actions. You can also run it from GitHub: **Actions → Sync Drive photos to gallery → Run workflow**. Tick **dry run** to only list what would be imported.
+- `.github/workflows/sync-drive-photos.yml` runs `scripts/sync-drive-photos.mjs` every hour on GitHub Actions. You can also run it by hand: **Actions → Sync Drive photos to gallery → Run workflow**.
+  - **Only list what would change**: a dry run that changes nothing.
+  - **Allow an empty folder to clear the gallery**: see *Safety* below.
 - The script signs in to Google as the service account `ssan-photo-sync@ssan-website.iam.gserviceaccount.com` (Google Cloud project `ssan-website`). That account has **Viewer** access to the Drive folder only.
-- New photos are uploaded to the Supabase `gallery` bucket under `drive/`, then added to `gallery_photos` with `is_published = true` (or `false` when approval is turned on).
-- Every imported Drive file ID is recorded in `gallery_drive_imports`. That table is what stops photos being imported twice.
-- Database changes: `docs/GALLERY-DRIVE-SYNC.sql`. Visitors can only read rows where `is_published = true`; admins can read all rows.
+- New photos are uploaded to the Supabase `gallery` bucket as `drive/<Drive file ID>.jpg` and added to `gallery_photos` with `drive_file_id` set. Removed photos are deleted from both the table and the bucket.
+- Each run adds at most 40 photos. Bigger uploads finish over the following runs.
+- Database setup: `docs/GALLERY-DRIVE-SYNC.sql`. Visitors can only read rows where `is_published = true`. The `gallery_drive_imports` table it creates is no longer used by the mirror.
+
+**Safety:** if the folder appears empty while the website has photos, the sync stops without removing anything and the run is marked as failed. This protects against the folder being unshared, deleted or replaced. To deliberately empty the gallery, run the workflow by hand with **Allow an empty folder to clear the gallery** ticked.
+
+**Before the mirror (December 2026):** the 32 photos uploaded by hand before the switch were saved to `Downloads\SSAN gallery backup 2026-12-10` on the computer that set this up, with a `captions.csv`. To bring any back, upload them to the Drive folder.
 
 ## Secrets (GitHub → Settings → Secrets and variables → Actions)
 
@@ -37,9 +49,11 @@ Things to know:
 
 Anyone with write access to the GitHub repository can read these secrets through a workflow. Limit write access to trusted maintainers.
 
+If the gallery should mirror a different folder, share the new folder with the service account as **Viewer**, then update `DRIVE_FOLDER_ID` and the folder link in `src/pages/admin/GalleryAdmin.jsx`. The first sync replaces the gallery with the new folder's photos.
+
 ## Troubleshooting
 
-Open the latest run under GitHub **Actions** and read the **Sync photos** step.
+Open the latest run under GitHub **Actions** and read the **Sync photos** step. Each run prints how many photos are in Drive and in the gallery, and what it added, removed and updated.
 
 | Message | Fix |
 |---|---|
@@ -47,8 +61,10 @@ Open the latest run under GitHub **Actions** and read the **Sync photos** step.
 | `not a valid service account key` | Re-paste the whole `.json` file into `GOOGLE_SERVICE_ACCOUNT_JSON`. |
 | `Google sign-in failed` | The key was deleted or disabled. Create a new key in Google Cloud and update the secret. |
 | `Drive folder not found` | Check `DRIVE_FOLDER_ID`, and that the folder is still shared with the service account. |
-| `gallery_drive_imports is missing` | Run `docs/GALLERY-DRIVE-SYNC.sql` in Supabase. |
-| `skip (preview not ready yet)` | Normal for brand-new HEIC files. They are picked up on the next run. |
+| `The Drive folder looks empty, so nothing was removed` | The folder was emptied, unshared or replaced. See *Safety* above. |
+| `missing the sync columns` | Run `docs/GALLERY-DRIVE-SYNC.sql` in Supabase. |
+| `shortcut(s) to files not shared with …` | Share the original folder with the service account, or move the photos into the Drive folder. |
+| `skip (preview not ready yet)` | Normal for brand-new HEIC files. They're picked up on the next run. |
 
 **Rotating the Google key:** in Google Cloud → IAM & Admin → Service accounts → `ssan-photo-sync` → Keys, add a new JSON key, update the GitHub secret, then delete the old key.
 

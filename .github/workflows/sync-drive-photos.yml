@@ -1,7 +1,8 @@
 name: Sync Drive photos to gallery
 
-# Copies new photos from the SSAN Google Drive folder into the gallery and
-# publishes them automatically. See docs/GALLERY-DRIVE-SYNC.md.
+# Makes the website gallery mirror the SSAN Google Drive photo folder:
+# new photos are published, photos no longer in the folder are removed,
+# newest first. See docs/GALLERY-DRIVE-SYNC.md.
 
 on:
   schedule:
@@ -9,7 +10,11 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: 'Only list what would be imported'
+        description: 'Only list what would change'
+        type: boolean
+        default: false
+      allow_empty:
+        description: 'Allow an empty folder to clear the gallery'
         type: boolean
         default: false
 
@@ -43,6 +48,4 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           SYNC_DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
-          # '1' holds new photos for approval in Admin -> Gallery instead of
-          # publishing them straight away.
-          SYNC_REQUIRE_APPROVAL: '0'
+          SYNC_ALLOW_EMPTY: ${{ inputs.allow_empty && '1' || '0' }}

@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /*
-  Copies new photos from a Google Drive folder into the SSAN gallery.
+  Makes the SSAN website gallery mirror a Google Drive folder.
 
-  Each new image is resized to a web JPEG (EXIF/GPS metadata removed),
-  uploaded to the Supabase "gallery" bucket, and added to gallery_photos
-  and published straight away (set SYNC_REQUIRE_APPROVAL=1 to hold new
-  photos for approval in Admin -> Gallery instead).
-  Drive originals are only read, never changed.
+  Each run: photos in the folder (and its subfolders) that are not on the
+  site are resized to web JPEGs (EXIF/GPS metadata removed), uploaded to the
+  Supabase "gallery" bucket and published; gallery photos that are not in
+  the folder, including any uploaded by hand, are deleted. Photos are
+  ordered newest upload first. Drive originals are only read, never changed.
 
   Runs from .github/workflows/sync-drive-photos.yml. Required environment:
     GOOGLE_SERVICE_ACCOUNT_JSON  full JSON key of the Drive service account
@@ -15,8 +15,8 @@
     SUPABASE_SERVICE_ROLE_KEY    secret key (bypasses RLS; never in the site)
   Optional:
     SYNC_MAX_PER_RUN             new photos per run (default 40)
-    SYNC_DRY_RUN=1               list what would be imported, change nothing
-    SYNC_REQUIRE_APPROVAL=1      import photos hidden until approved in admin
+    SYNC_DRY_RUN=1               list what would change, change nothing
+    SYNC_ALLOW_EMPTY=1           let an empty folder clear the whole gallery
 
   See docs/GALLERY-DRIVE-SYNC.md.
 */
@@ -51,7 +51,7 @@ function requireEnv(name) {
 
 const dryRun = process.env.SYNC_DRY_RUN === '1'
 const maxPerRun = Number(process.env.SYNC_MAX_PER_RUN) || 40
-const requireApproval = process.env.SYNC_REQUIRE_APPROVAL === '1'
+const allowEmpty = process.env.SYNC_ALLOW_EMPTY === '1'
 const folderId = requireEnv('DRIVE_FOLDER_ID')
 const serviceAccount = parseServiceAccount(requireEnv('GOOGLE_SERVICE_ACCOUNT_JSON'))
 const supabaseUrl = normalizeSupabaseUrl(requireEnv('SUPABASE_URL'))
@@ -291,40 +291,30 @@ async function downloadImage(token, file) {
   return Buffer.from(await response.arrayBuffer())
 }
 
+
 /* ---------- Supabase ---------- */
 
-async function getImportedIds() {
-  const { data, error } = await supabase
-    .from('gallery_drive_imports')
-    .select('drive_file_id')
-
-  if (error) {
-    if (error.code === '42P01' || /gallery_drive_imports/.test(error.message)) {
-      throw new Error(
-        'Table gallery_drive_imports is missing. Run docs/GALLERY-DRIVE-SYNC.sql in Supabase first.'
-      )
-    }
-    if (/invalid api key|jwt/i.test(error.message)) {
-      throw new Error(
-        'Supabase rejected SUPABASE_SERVICE_ROLE_KEY. Paste the secret key ' +
-        '(sb_secret_... or the legacy service_role key), not the publishable/anon key.'
-      )
-    }
-    throw new Error(`Supabase error: ${error.message}`)
+function supabaseError(error) {
+  if (/invalid api key|jwt/i.test(error.message)) {
+    return new Error(
+      'Supabase rejected SUPABASE_SERVICE_ROLE_KEY. Paste the secret key ' +
+      '(sb_secret_... or the legacy service_role key), not the publishable/anon key.'
+    )
   }
-
-  return new Set(data.map((row) => row.drive_file_id))
+  if (/drive_file_id|is_published/.test(error.message)) {
+    return new Error(
+      'The gallery table is missing the sync columns. Run docs/GALLERY-DRIVE-SYNC.sql in Supabase first.'
+    )
+  }
+  return new Error(`Supabase error: ${error.message}`)
 }
 
-async function getNextDisplayOrder() {
+async function getGalleryRows() {
   const { data, error } = await supabase
     .from('gallery_photos')
-    .select('display_order')
-    .order('display_order', { ascending: false, nullsFirst: false })
-    .limit(1)
-
-  if (error) throw error
-  return (data[0]?.display_order ?? -1) + 1
+    .select('id, image_path, caption, display_order, is_published, drive_file_id')
+  if (error) throw supabaseError(error)
+  return data
 }
 
 function captionFrom(file) {
@@ -335,7 +325,7 @@ function captionFrom(file) {
 async function importFile(token, file, displayOrder) {
   const original = await downloadImage(token, file)
   if (!original) {
-    console.log(`  skip (preview not ready yet): ${file.name}`)
+    console.log(`  skip (preview not ready yet, next run): ${file.name}`)
     return false
   }
 
@@ -364,75 +354,129 @@ async function importFile(token, file, displayOrder) {
     caption: captionFrom(file),
     alt_text: null,
     display_order: displayOrder,
-    is_published: !requireApproval,
+    is_published: true,
     drive_file_id: file.id,
   })
 
   if (insertError) {
     await supabase.storage.from(BUCKET).remove([path])
-    throw insertError
+    throw supabaseError(insertError)
   }
 
-  const { error: logError } = await supabase
-    .from('gallery_drive_imports')
-    .insert({ drive_file_id: file.id, file_name: file.name })
-  if (logError) throw logError
-
-  console.log(`  imported: ${file.name} (${Math.round(jpeg.length / 1024)} KB)`)
+  console.log(`  added: ${file.name} (${Math.round(jpeg.length / 1024)} KB)`)
   return true
 }
 
-/* ---------- Main ---------- */
+async function removeRows(rows) {
+  const ids = rows.map((row) => row.id)
+  const { error } = await supabase.from('gallery_photos').delete().in('id', ids)
+  if (error) throw supabaseError(error)
+
+  const paths = rows.map((row) => row.image_path).filter(Boolean)
+  if (paths.length > 0) {
+    const { error: storageError } = await supabase.storage.from(BUCKET).remove(paths)
+    if (storageError) {
+      console.error(`  Removed from gallery, but stored files could not be deleted: ${storageError.message}`)
+    }
+  }
+}
+
+/* ---------- Main: make the gallery mirror the Drive folder ---------- */
 
 async function main() {
   console.log(`Supabase project: ${new URL(supabaseUrl).hostname}`)
   console.log(`Google account: ${serviceAccount.client_email}`)
 
   const token = await getGoogleAccessToken()
-  const [{ files, folderCount, skipped }, importedIds] = await Promise.all([
+  const [{ files, folderCount, skipped }, rows] = await Promise.all([
     listFolderImages(token),
-    getImportedIds(),
+    getGalleryRows(),
   ])
 
-  const pending = files.filter((file) => !importedIds.has(file.id))
+  // Newest upload first: it leads the gallery and becomes the homepage cover.
+  files.sort((a, b) => String(b.createdTime).localeCompare(String(a.createdTime)))
+  const position = new Map(files.map((file, index) => [file.id, index]))
+
+  const rowByDriveId = new Map()
+  const toRemove = []
+  for (const row of rows) {
+    if (!row.drive_file_id || !position.has(row.drive_file_id) || rowByDriveId.has(row.drive_file_id)) {
+      toRemove.push(row) // not from Drive, no longer in Drive, or a duplicate
+    } else {
+      rowByDriveId.set(row.drive_file_id, row)
+    }
+  }
+  const toAdd = files.filter((file) => !rowByDriveId.has(file.id))
+
   console.log(
-    `Drive folder: ${files.length} image(s) across ${folderCount} folder(s); ` +
-    `${pending.length} not yet imported.`
+    `Drive folder: ${files.length} image(s) across ${folderCount} folder(s). ` +
+    `Gallery: ${rows.length} photo(s). To add: ${toAdd.length}. To remove: ${toRemove.length}.`
   )
   const skippedNote = describeSkipped(skipped)
   if (skippedNote) console.log(skippedNote)
 
-  if (pending.length === 0) return
-  if (dryRun) {
-    pending.forEach((file) => console.log(`  would import: ${file.name} (${file.mimeType})`))
+  // Safety: an empty listing usually means the folder was unshared or the
+  // folder ID changed, not that every photo should come down.
+  if (files.length === 0 && rows.length > 0 && !allowEmpty) {
+    console.error(
+      'The Drive folder looks empty, so nothing was removed. If you really want an empty ' +
+      'gallery, run the workflow with "Allow an empty folder to clear the gallery" ticked.'
+    )
+    process.exitCode = 1
     return
   }
 
-  const batch = pending.slice(0, maxPerRun)
-  let order = await getNextDisplayOrder()
-  let imported = 0
-  let failed = 0
+  if (dryRun) {
+    toAdd.forEach((file) => console.log(`  would add: ${file.name} (${file.mimeType})`))
+    toRemove.forEach((row) => console.log(`  would remove: ${row.image_path || `row ${row.id}`}`))
+    return
+  }
 
-  for (const file of batch) {
+  // 1. Add first, so the gallery is never briefly empty.
+  let added = 0
+  let failed = 0
+  for (const file of toAdd.slice(0, maxPerRun)) {
     try {
-      if (await importFile(token, file, order)) {
-        imported += 1
-        order += 1
-      }
+      if (await importFile(token, file, position.get(file.id))) added += 1
     } catch (error) {
       failed += 1
       console.error(`  FAILED: ${file.name}: ${error.message}`)
     }
   }
 
+  // 2. Remove what is no longer in Drive.
+  if (toRemove.length > 0) {
+    await removeRows(toRemove)
+    console.log(`  removed: ${toRemove.length} photo(s) not in the Drive folder`)
+  }
+
+  // 3. Keep existing photos published, in Drive order, with Drive captions.
+  let updated = 0
+  for (const [driveId, row] of rowByDriveId) {
+    const file = files[position.get(driveId)]
+    const changes = {}
+    if (row.display_order !== position.get(driveId)) changes.display_order = position.get(driveId)
+    if (row.is_published !== true) changes.is_published = true
+    if ((row.caption || null) !== captionFrom(file)) changes.caption = captionFrom(file)
+    if (Object.keys(changes).length === 0) continue
+
+    const { error } = await supabase.from('gallery_photos').update(changes).eq('id', row.id)
+    if (error) {
+      failed += 1
+      console.error(`  FAILED to update ${file.name}: ${error.message}`)
+    } else {
+      updated += 1
+    }
+  }
+
+  const left = toAdd.length - Math.min(toAdd.length, maxPerRun)
   console.log(
-    `Done: ${imported} imported` +
-    (requireApproval ? ' and waiting for approval in Admin -> Gallery' : ' and published to the gallery') +
+    `Done: ${added} added, ${toRemove.length} removed, ${updated} updated` +
     (failed ? `, ${failed} failed (retried next run)` : '') +
-    (pending.length > batch.length ? `; ${pending.length - batch.length} left for later runs.` : '.')
+    (left ? `; ${left} more to add on later runs.` : '.')
   )
 
-  if (failed > 0 && imported === 0) process.exitCode = 1
+  if (failed > 0 && added === 0 && updated === 0 && toRemove.length === 0) process.exitCode = 1
 }
 
 main().catch((error) => {

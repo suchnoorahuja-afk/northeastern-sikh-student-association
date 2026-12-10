@@ -68,10 +68,25 @@
     }
 }
 
-/* Photos synced from Google Drive, waiting for approval */
-.gallery-pending {
+/* How-to card: the gallery is managed from Google Drive */
+.gallery-drive-notice {
     margin-bottom: 32px;
     border-left: 3px solid var(--brand-gold);
+}
+
+.gallery-drive-notice h3 {
+    margin: 0 0 12px;
+}
+
+.gallery-drive-notice ul {
+    margin: 0 0 20px;
+    padding-left: 20px;
+    color: var(--nssa-gray);
+    line-height: 1.6;
+}
+
+.gallery-drive-notice li + li {
+    margin-top: 6px;
 }
 
 .gallery-admin-actions .button {
