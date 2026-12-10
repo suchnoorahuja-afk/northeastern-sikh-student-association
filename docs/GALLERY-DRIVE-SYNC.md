@@ -4,7 +4,7 @@ Photos added to the SSAN Google Drive folder **SSAN Website Photos** are publish
 
 ## For e-board members
 
-1. Add photos to the **SSAN Website Photos** folder in Google Drive. Put them directly in that folder; subfolders are not synced.
+1. Add photos to the **SSAN Website Photos** folder in Google Drive. Subfolders (for example one per event) and shortcuts to photos are included. Videos are skipped.
 2. Within about an hour, they appear at the end of the public gallery. To publish sooner, run the sync by hand (see below).
 3. To take a photo down, delete it in **Admin → Gallery**. Deleting or moving it in Drive does **not** remove it from the website.
 4. Optional: to give a photo a caption, add a description in Drive (right-click the file → File information → Details → Description) **before** it syncs. Captions and alt text can also be edited in the admin.

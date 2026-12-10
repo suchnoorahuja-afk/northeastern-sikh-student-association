@@ -156,15 +156,19 @@ async function driveFetch(token, url) {
   return response
 }
 
-async function listFolderImages(token) {
-  const files = []
+const FOLDER_TYPE = 'application/vnd.google-apps.folder'
+const SHORTCUT_TYPE = 'application/vnd.google-apps.shortcut'
+const FILE_FIELDS = 'id, name, mimeType, description, createdTime, thumbnailLink'
+const MAX_FOLDER_DEPTH = 8
+
+async function listChildren(token, parentId) {
+  const children = []
   let pageToken = ''
 
   do {
     const params = new URLSearchParams({
-      q: `'${folderId}' in parents and mimeType contains 'image/' and trashed = false`,
-      fields: 'nextPageToken, files(id, name, mimeType, description, createdTime, thumbnailLink)',
-      orderBy: 'createdTime',
+      q: `'${parentId}' in parents and trashed = false`,
+      fields: `nextPageToken, files(${FILE_FIELDS}, shortcutDetails)`,
       pageSize: '200',
       supportsAllDrives: 'true',
       includeItemsFromAllDrives: 'true',
@@ -176,11 +180,95 @@ async function listFolderImages(token) {
       `https://www.googleapis.com/drive/v3/files?${params}`
     )
     const data = await response.json()
-    files.push(...(data.files || []))
+    children.push(...(data.files || []))
     pageToken = data.nextPageToken || ''
   } while (pageToken)
 
-  return files
+  return children
+}
+
+async function getFile(token, fileId) {
+  const params = new URLSearchParams({ fields: FILE_FIELDS, supportsAllDrives: 'true' })
+  const response = await fetch(
+    `https://www.googleapis.com/drive/v3/files/${fileId}?${params}`,
+    { headers: { Authorization: `Bearer ${token}` } }
+  )
+  return response.ok ? response.json() : null
+}
+
+// Every image in the folder, its subfolders (any depth), and anything a
+// shortcut in them points to. Also counts what was skipped and why.
+async function listFolderImages(token) {
+  const images = new Map()
+  const visitedFolders = new Set()
+  const skipped = { videos: 0, other: 0, unreadableShortcuts: 0, tooDeep: 0 }
+
+  async function walk(folder, depth) {
+    if (visitedFolders.has(folder)) return
+    if (depth > MAX_FOLDER_DEPTH) {
+      skipped.tooDeep += 1
+      return
+    }
+    visitedFolders.add(folder)
+
+    for (const item of await listChildren(token, folder)) {
+      let file = item
+
+      if (item.mimeType === SHORTCUT_TYPE) {
+        const targetId = item.shortcutDetails?.targetId
+        const targetType = item.shortcutDetails?.targetMimeType || ''
+        if (targetType === FOLDER_TYPE) {
+          await walk(targetId, depth + 1)
+          continue
+        }
+        if (!targetType.startsWith('image/')) {
+          classifySkip(targetType)
+          continue
+        }
+        file = targetId && await getFile(token, targetId)
+        if (!file) {
+          // The shortcut points at a file not shared with the sync account.
+          skipped.unreadableShortcuts += 1
+          continue
+        }
+      }
+
+      if (file.mimeType === FOLDER_TYPE) {
+        await walk(file.id, depth + 1)
+      } else if (file.mimeType?.startsWith('image/')) {
+        images.set(file.id, file)
+      } else {
+        classifySkip(file.mimeType)
+      }
+    }
+  }
+
+  function classifySkip(mimeType = '') {
+    if (mimeType.startsWith('video/')) skipped.videos += 1
+    else skipped.other += 1
+  }
+
+  await walk(folderId, 0)
+
+  const sorted = [...images.values()].sort((a, b) =>
+    String(a.createdTime).localeCompare(String(b.createdTime))
+  )
+
+  return { files: sorted, folderCount: visitedFolders.size, skipped }
+}
+
+function describeSkipped(skipped) {
+  const parts = []
+  if (skipped.videos) parts.push(`${skipped.videos} video(s)`)
+  if (skipped.other) parts.push(`${skipped.other} non-image file(s)`)
+  if (skipped.unreadableShortcuts) {
+    parts.push(
+      `${skipped.unreadableShortcuts} shortcut(s) to files not shared with ` +
+      `${serviceAccount.client_email}`
+    )
+  }
+  if (skipped.tooDeep) parts.push(`${skipped.tooDeep} folder(s) nested too deeply`)
+  return parts.length ? `Skipped: ${parts.join(', ')}.` : ''
 }
 
 async function downloadImage(token, file) {
@@ -301,15 +389,18 @@ async function main() {
   console.log(`Google account: ${serviceAccount.client_email}`)
 
   const token = await getGoogleAccessToken()
-  const [files, importedIds] = await Promise.all([
+  const [{ files, folderCount, skipped }, importedIds] = await Promise.all([
     listFolderImages(token),
     getImportedIds(),
   ])
 
   const pending = files.filter((file) => !importedIds.has(file.id))
   console.log(
-    `Drive folder: ${files.length} image(s); ${pending.length} not yet imported.`
+    `Drive folder: ${files.length} image(s) across ${folderCount} folder(s); ` +
+    `${pending.length} not yet imported.`
   )
+  const skippedNote = describeSkipped(skipped)
+  if (skippedNote) console.log(skippedNote)
 
   if (pending.length === 0) return
   if (dryRun) {
