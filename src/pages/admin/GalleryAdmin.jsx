@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { supabase } from '../../lib/supabase'
-import { getGalleryPhotos } from '../../lib/gallery'
+import { getAllGalleryPhotos } from '../../lib/gallery'
 import {
     MAX_IMAGE_UPLOAD_LABEL,
     optimizeImageFile,
@@ -16,7 +16,7 @@ function safeName(name) {
 }
 
 function GalleryAdmin({ onContentChange }) {
-    const [photos, setPhotos] = useState([])
+    const [allPhotos, setAllPhotos] = useState([])
     const [loading, setLoading] = useState(true)
     const [files, setFiles] = useState([])
     const [caption, setCaption] = useState('')
@@ -26,9 +26,18 @@ function GalleryAdmin({ onContentChange }) {
     const [message, setMessage] = useState('')
     const [error, setError] = useState('')
 
+    // Live photos can be reordered; photos synced from Google Drive arrive
+    // unpublished and wait in their own section for approval.
+    const photos = allPhotos.filter(
+        (photo) => photo.is_published !== false
+    )
+    const pendingPhotos = allPhotos.filter(
+        (photo) => photo.is_published === false
+    )
+
     async function loadPhotos() {
-        const data = await getGalleryPhotos()
-        setPhotos(data)
+        const data = await getAllGalleryPhotos()
+        setAllPhotos(data)
     }
 
     useEffect(() => {
@@ -82,9 +91,9 @@ function GalleryAdmin({ onContentChange }) {
 
         try {
             const startingOrder =
-                photos.length > 0
+                allPhotos.length > 0
                     ? Math.max(
-                        ...photos.map(
+                        ...allPhotos.map(
                             (photo) =>
                                 photo.display_order || 0
                         )
@@ -200,9 +209,51 @@ function GalleryAdmin({ onContentChange }) {
         }
     }
 
+    async function handleApprove(photo) {
+        setBusyId(photo.id)
+        setError('')
+        setMessage('')
+
+        try {
+            const nextOrder =
+                allPhotos.length > 0
+                    ? Math.max(
+                        ...allPhotos.map(
+                            (item) => item.display_order || 0
+                        )
+                    ) + 1
+                    : 0
+
+            const { error: approveError } = await supabase
+                .from('gallery_photos')
+                .update({
+                    is_published: true,
+                    display_order: nextOrder,
+                })
+                .eq('id', photo.id)
+
+            if (approveError) {
+                throw approveError
+            }
+
+            await loadPhotos()
+            await onContentChange?.()
+            setMessage('Photo approved and added to the end of the gallery.')
+        } catch (approvePhotoError) {
+            console.error(approvePhotoError)
+            setError(
+                `Could not approve photo: ${approvePhotoError.message}`
+            )
+        } finally {
+            setBusyId(null)
+        }
+    }
+
     async function handleDelete(photo) {
         const confirmed = window.confirm(
-            'Delete this photo from the gallery?'
+            photo.is_published === false
+                ? 'Reject this photo? It will not be published and will not be imported from Google Drive again. The original stays in Drive.'
+                : 'Delete this photo from the gallery?'
         )
 
         if (!confirmed) return
@@ -241,7 +292,9 @@ function GalleryAdmin({ onContentChange }) {
             setMessage(
                 cleanupFailed
                     ? 'Photo removed from the gallery, but its stored image could not be deleted. Remove the orphaned file from Supabase Storage or try again later.'
-                    : 'Photo deleted.'
+                    : photo.is_published === false
+                        ? 'Photo rejected.'
+                        : 'Photo deleted.'
             )
         } catch (deletePhotoError) {
             console.error(deletePhotoError)
@@ -401,6 +454,73 @@ function GalleryAdmin({ onContentChange }) {
 
             {error && (
                 <p className="admin-error">{error}</p>
+            )}
+
+            {pendingPhotos.length > 0 && (
+                <div className="admin-current-card gallery-pending">
+                    <p className="section-eyebrow">
+                        FROM GOOGLE DRIVE
+                    </p>
+
+                    <h2>
+                        Waiting for Approval ({pendingPhotos.length})
+                    </h2>
+
+                    <p className="admin-card-description">
+                        These photos were copied from the SSAN Google
+                        Drive folder and are not public yet. Approve a
+                        photo to add it to the end of the gallery, or
+                        reject it to leave it off the website.
+                    </p>
+
+                    <div className="gallery-admin-grid">
+                        {pendingPhotos.map((photo) => (
+                            <article
+                                className="gallery-admin-item"
+                                key={photo.id}
+                            >
+                                <img
+                                    src={photo.image_url}
+                                    alt={
+                                        photo.alt_text ||
+                                        photo.caption ||
+                                        'Photo waiting for approval'
+                                    }
+                                />
+
+                                <div className="gallery-admin-item-content">
+                                    {photo.caption && (
+                                        <p>{photo.caption}</p>
+                                    )}
+
+                                    <div className="gallery-admin-actions">
+                                        <button
+                                            type="button"
+                                            className="button button-blue"
+                                            disabled={busyId !== null}
+                                            onClick={() =>
+                                                handleApprove(photo)
+                                            }
+                                        >
+                                            Approve
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            className="admin-delete-button"
+                                            disabled={busyId !== null}
+                                            onClick={() =>
+                                                handleDelete(photo)
+                                            }
+                                        >
+                                            Reject
+                                        </button>
+                                    </div>
+                                </div>
+                            </article>
+                        ))}
+                    </div>
+                </div>
             )}
 
             <div className="admin-current-card">

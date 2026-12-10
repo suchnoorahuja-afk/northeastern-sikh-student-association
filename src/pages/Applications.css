@@ -14,7 +14,7 @@
 
 .involvement-hero {
   padding: var(--section-space) var(--page-gutter);
-  background: var(--nssa-blue-dark);
+  background: var(--brand-deep);
 
   color: white;
 }
@@ -27,7 +27,7 @@
 
 .involvement-eyebrow {
   margin: 0 0 13px;
-  color: #ffbf00;
+  color: var(--brand-gold);
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 1.8px;
@@ -81,8 +81,8 @@
 }
 
 .involvement-gold-button {
-  background: #ffbf00;
-  color: #21177f;
+  background: var(--brand-gold);
+  color: var(--brand-deep);
 }
 
 .involvement-hero-outline {
@@ -112,7 +112,7 @@
 
 .involvement-section-heading h2 {
   margin: 0 0 14px;
-  color: #2c20a5;
+  color: var(--brand);
   font-size: clamp(28px, 3vw, 38px);
   line-height: 1.2;
 }
@@ -142,7 +142,7 @@
 
 .involvement-feature-accent {
   height: 3px;
-  background: var(--nssa-gold);
+  background: var(--brand-gold);
 }
 
 .involvement-feature-main {
@@ -170,7 +170,7 @@
 }
 
 .involvement-category {
-  color: var(--nssa-blue);
+  color: var(--brand);
   font-size: 11px;
   font-weight: 850;
   letter-spacing: 1.3px;
@@ -201,7 +201,7 @@
 
 .involvement-feature h3 {
   margin: 0;
-  color: #2c20a5;
+  color: var(--brand);
   font-size: clamp(23px, 2.5vw, 30px);
   line-height: 1.2;
 }
@@ -222,7 +222,7 @@
 }
 
 .involvement-primary-button {
-  background: #2c20a5;
+  background: var(--brand);
   color: white;
 }
 
@@ -255,7 +255,7 @@
 
 .involvement-empty h3 {
   margin: 0 0 12px;
-  color: #2c20a5;
+  color: var(--brand);
   font-size: 30px;
 }
 
@@ -313,14 +313,14 @@
 
 .involvement-path > span {
   margin-bottom: 20px;
-  color: var(--nssa-blue);
+  color: var(--brand);
   font-size: 12px;
   font-weight: 850;
 }
 
 .involvement-path h3 {
   margin: 0 0 13px;
-  color: #2c20a5;
+  color: var(--brand);
   font-size: 25px;
 }
 
@@ -333,7 +333,7 @@
 .involvement-path strong {
   margin-top: auto;
   padding-top: 25px;
-  color: #2c20a5;
+  color: var(--brand);
   font-size: 14px;
 }
 
@@ -424,17 +424,17 @@
 
 .involvement-hero-content > p:not(.involvement-eyebrow) { margin-left: 0; max-width: 62ch; font-size: 17px; }
 .involvement-opportunities-section, .involvement-more-section { padding: var(--section-space) var(--page-gutter); }
-.involvement-section-heading .involvement-eyebrow, .involvement-empty .involvement-eyebrow { color: var(--nssa-blue); }
+.involvement-section-heading .involvement-eyebrow, .involvement-empty .involvement-eyebrow { color: var(--brand); }
 .involvement-feature-meta { flex-wrap: wrap; }
-.involvement-path-mailing { background: var(--nssa-blue-dark); border-radius: var(--radius-small); border: 0; }
+.involvement-path-mailing { background: var(--brand-deep); border-radius: var(--radius-small); border: 0; }
 .involvement-path-mailing h3, .involvement-path-mailing p { color: white; }
-.involvement-path-mailing > span, .involvement-path-mailing strong { color: var(--nssa-gold); }
-.involvement-path-mailing:hover { background: var(--nssa-blue); }
+.involvement-path-mailing > span, .involvement-path-mailing strong { color: var(--brand-gold); }
+.involvement-path-mailing:hover { background: var(--brand); }
 .involvement-path-events { background: var(--nssa-cream); border-radius: var(--radius-small); }
 .involvement-gold-button, .involvement-hero-outline, .involvement-primary-button {
   min-height: 46px; padding: 12px 22px; border-radius: var(--radius-small); line-height: 1.4; text-align: center;
 }
-.involvement-primary-button:hover { background: var(--nssa-blue-dark); }
+.involvement-primary-button:hover { background: var(--brand-deep); }
 .involvement-hero-outline:hover { background: rgb(255 255 255 / 10%); }
 .involvement-gold-button:active, .involvement-hero-outline:active, .involvement-primary-button:active { transform: none; }
 @media (max-width: 600px) {

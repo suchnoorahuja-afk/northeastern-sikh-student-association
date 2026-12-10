@@ -33,12 +33,12 @@ body {
   --radius-small: 6px;
   --radius-surface: 12px;
   --border-soft: #e4e2dc;
-  --shadow-soft: 0 4px 18px rgb(33 23 127 / 6%);
+  --shadow-soft: 0 4px 18px rgb(92 10 14 / 6%);
   --transition-ui: 160ms ease;
 }
 
 :where(a, button, input, select, textarea):focus-visible {
-  outline: 3px solid #2c20a5;
+  outline: 3px solid var(--brand);
   outline-offset: 4px;
   box-shadow: 0 0 0 2px white;
 }

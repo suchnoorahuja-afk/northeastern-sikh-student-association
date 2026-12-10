@@ -14,11 +14,13 @@ import {
 } from 'react-router-dom'
 
 import './App.css'
+import './editorial.css'
 
 import Home from './pages/Home'
 import RouteMetadata from './components/RouteMetadata'
 
 const Schedule = lazy(() => import('./pages/Schedule'))
+const Gurdwaras = lazy(() => import('./pages/Gurdwaras'))
 const EBoard = lazy(() => import('./pages/EBoard'))
 const Gazette = lazy(() => import('./pages/Gazette'))
 const MemberArchive = lazy(() => import('./pages/MemberArchive'))
@@ -66,10 +68,13 @@ function SiteLayout() {
             onClick={() => setMenuOpen(false)}
           >
             <img
-              src="/nssa-logo.png"
+              src="/ssan-logo-192.png"
               alt="Sikh Student Association at Northeastern"
             />
-            <span className="nav-wordmark" aria-hidden="true">SSAN</span>
+            <span className="nav-wordmark" aria-hidden="true">
+              <strong>Sikh Student Association</strong>
+              <small>at Northeastern</small>
+            </span>
           </Link>
 
           <button
@@ -102,6 +107,7 @@ function SiteLayout() {
           >
             <NavLink to="/" end className={navLinkClass} onClick={() => setMenuOpen(false)}>Home</NavLink>
             <NavLink to="/schedule" className={navLinkClass} onClick={() => setMenuOpen(false)}>Schedule</NavLink>
+            <NavLink to="/gurdwaras" className={navLinkClass} onClick={() => setMenuOpen(false)}>Gurdwaras</NavLink>
             <NavLink to="/eboard" className={navLinkClass} onClick={() => setMenuOpen(false)}>E-Board</NavLink>
             <NavLink to="/gazette" className={navLinkClass} onClick={() => setMenuOpen(false)}>Sikh Gazette</NavLink>
             <NavLink to="/archive" className={navLinkClass} onClick={() => setMenuOpen(false)}>Member Archive</NavLink>
@@ -127,6 +133,8 @@ function SiteLayout() {
           path="/schedule"
           element={<Schedule />}
         />
+
+        <Route path="/gurdwaras" element={<Gurdwaras />} />
 
         <Route
           path="/eboard"
@@ -171,8 +179,8 @@ function SiteLayout() {
         <div className="footer-main">
           <div className="footer-brand">
             <img
-              src="/nssa-logo.png"
-              alt="SSAN Logo"
+              src="/ssan-logo-192.png"
+              alt="SSAN crest"
             />
 
             <div>
@@ -180,6 +188,7 @@ function SiteLayout() {
                 Sikh Student Association at Northeastern
               </h2>
 
+              <p className="footer-motto" lang="pa">ਸਿੱਖੀ · ਸੇਵਾ · ਸੰਗਤ</p>
               <p>Sikhi · Seva · Sangat</p>
             </div>
           </div>
@@ -189,6 +198,10 @@ function SiteLayout() {
 
             <Link to="/schedule">
               Schedule
+            </Link>
+
+            <Link to="/gurdwaras">
+              Gurdwaras
             </Link>
 
             <Link to="/eboard">

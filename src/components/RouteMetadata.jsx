@@ -14,6 +14,11 @@ const publicMetadata = {
     description:
       'View upcoming SSAN events, community gatherings, seva opportunities, and cultural programming at Northeastern.',
   },
+  '/gurdwaras': {
+    title: 'Gurdwaras | Sikh Student Association at Northeastern',
+    description:
+      'Find Greater Boston Sikh gurdwaras in Westborough, Medford, and Everett, with main weekly divan schedules, addresses, and directions.',
+  },
   '/eboard': {
     title: 'E-Board | Sikh Student Association at Northeastern',
     description:

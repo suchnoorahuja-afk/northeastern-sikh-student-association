@@ -6,27 +6,49 @@ import {
 } from '../lib/gazettes'
 import { safeExternalUrl } from '../lib/externalUrls'
 
-function GazetteCover({ gazette, latest = false }) {
+function issueYear(dateString) {
+  return String(dateString || '').slice(0, 4) || 'Undated'
+}
+
+function groupByYear(issues) {
+  const groups = []
+  for (const issue of issues) {
+    const year = issueYear(issue.issue_date)
+    const last = groups[groups.length - 1]
+    if (last && last.year === year) last.issues.push(issue)
+    else groups.push({ year, issues: [issue] })
+  }
+  return groups
+}
+
+function Cover({ issue, eager = false }) {
+  if (!issue.cover_url) {
+    return (
+      <div className="gz-cover gz-cover-empty" aria-hidden="true">
+        <span>The Sikh Gazette</span>
+        <small>{formatGazetteDate(issue.issue_date)}</small>
+      </div>
+    )
+  }
+
   return (
-    <div className="gazette-cover-frame">
-      {gazette.cover_url ? (
-        <img
-          src={gazette.cover_url}
-          alt={`${gazette.title} cover`}
-          loading={latest ? 'eager' : 'lazy'}
-          fetchPriority={latest ? 'high' : 'auto'}
-          style={{
-            width: '100%',
-            height: 'auto',
-            display: 'block',
-          }}
-        />
-      ) : (
-        <div className="gazette-cover-error">
-          Cover image unavailable
-        </div>
-      )}
+    <div className="gz-cover">
+      <img
+        src={issue.cover_url}
+        alt={`Cover of ${issue.title}`}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchPriority={eager ? 'high' : 'auto'}
+      />
     </div>
+  )
+}
+
+function MaybeLink({ href, children, className, label }) {
+  if (!href) return <div className={className}>{children}</div>
+  return (
+    <a href={href} target="_blank" rel="noreferrer" className={className} aria-label={label}>
+      {children}
+    </a>
   )
 }
 
@@ -36,207 +58,122 @@ function Gazette() {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    async function loadGazettes() {
-      try {
-        const data = await getGazettes()
-        setGazettes(data)
-      } catch (loadError) {
+    getGazettes()
+      .then(setGazettes)
+      .catch((loadError) => {
         console.error(loadError)
         setError('Could not load Sikh Gazette issues.')
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    loadGazettes()
+      })
+      .finally(() => setLoading(false))
   }, [])
 
-  const latestIssue = gazettes[0]
-  const previousIssues = gazettes.slice(1)
-  const latestLink = safeExternalUrl(latestIssue?.link)
+  const latest = gazettes[0]
+  const latestLink = safeExternalUrl(latest?.link)
+  const archive = groupByYear(gazettes.slice(1))
 
   return (
-    <main>
-      <section className="page-hero">
-        <p className="section-eyebrow">
-          SSAN PUBLICATION
+    <main className="gz">
+      <header className="gz-masthead">
+        <p className="gz-masthead-meta">
+          <span>Sikh Student Association at Northeastern</span>
+          <span>Boston, Massachusetts</span>
         </p>
-
-        <h1>Sikh Gazette</h1>
-
-        <p>
-          Read the latest issue of the Sikh Gazette and
-          explore previous editions from Northeastern's
-          Sikh Student Association.
-        </p>
-      </section>
-
-      <section className="gazette-page-section">
-        {loading && (
-          <div className="gazette-state">
-            Loading Gazette issues...
-          </div>
-        )}
-
-        {!loading && error && (
-          <div className="gazette-state" role="alert">
-            {error}
-          </div>
-        )}
-
-        {!loading &&
-          !error &&
-          gazettes.length === 0 && (
-            <div className="gazette-state">
-              No Sikh Gazette issues have been published yet.
-            </div>
+        <h1 className="gz-nameplate">The Sikh Gazette</h1>
+        <p className="gz-masthead-meta gz-masthead-meta-lower">
+          <span>Community stories · Event recaps · Student reflections</span>
+          {gazettes.length > 0 && (
+            <span>
+              {gazettes.length} {gazettes.length === 1 ? 'issue' : 'issues'} published
+            </span>
           )}
+        </p>
+      </header>
 
-        {!loading && !error && latestIssue && (
-          <>
-            <article className="latest-gazette">
-              <div className="latest-gazette-cover">
-                {latestLink ? <a
-                  href={latestLink}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="gazette-cover-link"
-                  aria-label={`Open ${latestIssue.title}`}
-                >
-                  <span className="gazette-cover-badge">
-                    Latest Issue
-                  </span>
+      <div className="gz-body">
+        {loading && <p className="ed-status" role="status">Loading issues…</p>}
 
-                  <GazetteCover
-                    gazette={latestIssue}
-                    latest
-                  />
-                </a> : (
-                  <div className="gazette-cover-link">
-                    <span className="gazette-cover-badge">
-                      Latest Issue
-                    </span>
-                    <GazetteCover gazette={latestIssue} latest />
-                  </div>
-                )}
-              </div>
+        {!loading && error && <p className="ed-status ed-status-error" role="alert">{error}</p>}
 
-              <div className="latest-gazette-copy">
-                <p className="section-eyebrow">
-                  LATEST ISSUE
-                </p>
+        {!loading && !error && gazettes.length === 0 && (
+          <p className="ed-status">No issues of the Sikh Gazette have been published yet.</p>
+        )}
 
-                <h2>{latestIssue.title}</h2>
+        {!loading && !error && latest && (
+          <article className="gz-lead" aria-labelledby="gz-lead-title">
+            <MaybeLink
+              href={latestLink}
+              className="gz-lead-cover"
+              label={`Read ${latest.title}`}
+            >
+              <Cover issue={latest} eager />
+            </MaybeLink>
 
-                <p className="latest-gazette-date">
-                  {formatGazetteDate(
-                    latestIssue.issue_date
-                  )}
-                </p>
+            <div className="gz-lead-copy">
+              <p className="ed-kicker">Current issue</p>
+              <h2 id="gz-lead-title">{latest.title}</h2>
+              <p className="gz-dateline">
+                <time dateTime={latest.issue_date}>
+                  {formatGazetteDate(latest.issue_date)}
+                </time>
+              </p>
+              {latest.description && <p className="gz-dek">{latest.description}</p>}
 
-                <p>
-                  {latestIssue.description ||
-                    'Read the newest issue of the Sikh Gazette.'}
-                </p>
+              {latestLink ? (
+                <a href={latestLink} target="_blank" rel="noreferrer" className="ed-button">
+                  Read the issue
+                </a>
+              ) : (
+                <p className="gz-unavailable">This issue is not available online.</p>
+              )}
+            </div>
+          </article>
+        )}
 
-                {latestLink ? <a
-                  href={latestLink}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="button button-blue"
-                >
-                  Read Latest Issue
-                </a> : (
-                  <p className="gazette-link-unavailable">
-                    PDF currently unavailable
-                  </p>
-                )}
-              </div>
-            </article>
+        {archive.length > 0 && (
+          <section className="gz-archive" aria-labelledby="gz-archive-title">
+            <h2 id="gz-archive-title" className="ed-section-label">
+              Back issues
+            </h2>
 
-            {previousIssues.length > 0 && (
-              <>
-                <div className="archive-heading">
-                  <p className="section-eyebrow">
-                    THE ARCHIVE
-                  </p>
-
-                  <h2>Previous Issues</h2>
-
-                  <p>
-                    Browse earlier editions of the Sikh
-                    Gazette.
-                  </p>
-                </div>
-
-                <div className="gazette-archive-grid">
-                  {previousIssues.map((gazette) => {
-                    const gazetteLink = safeExternalUrl(gazette.link)
+            {archive.map((group) => (
+              <div className="gz-year" key={group.year}>
+                <h3 className="gz-year-title">{group.year}</h3>
+                <ul className="gz-issue-grid">
+                  {group.issues.map((issue) => {
+                    const link = safeExternalUrl(issue.link)
+                    const date = formatGazetteDate(issue.issue_date)
+                    const titleIsDate =
+                      issue.title?.trim().toLowerCase() === date.toLowerCase()
 
                     return (
-                    <article
-                      className="archive-card gazette-archive-card"
-                      key={gazette.id}
-                    >
-                      <div className="gazette-archive-cover">
-                        {gazetteLink ? <a
-                          href={gazetteLink}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="gazette-cover-link"
-                          aria-label={`Open ${gazette.title}`}
-                        >
-                          <GazetteCover
-                            gazette={gazette}
-                          />
-                        </a> : (
-                          <div className="gazette-cover-link">
-                            <GazetteCover gazette={gazette} />
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="gazette-archive-content">
-                        <div className="archive-date">
-                          <span>
-                            {formatGazetteDate(
-                              gazette.issue_date
-                            )}
-                          </span>
-
-                          <strong>Issue</strong>
-                        </div>
-
-                        <h3>{gazette.title}</h3>
-
-                        {gazette.description && (
-                          <p className="gazette-archive-description">
-                            {gazette.description}
-                          </p>
-                        )}
-
-                        {gazetteLink ? <a
-                          href={gazetteLink}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="button button-outline"
-                        >
-                          Read Issue
-                        </a> : (
-                          <p className="gazette-link-unavailable">
-                            PDF currently unavailable
-                          </p>
-                        )}
-                      </div>
-                    </article>
+                      <li key={issue.id}>
+                        <MaybeLink href={link} className="gz-issue">
+                          <Cover issue={issue} />
+                          {!titleIsDate && (
+                            <p className="gz-issue-date">
+                              <time dateTime={issue.issue_date}>{date}</time>
+                            </p>
+                          )}
+                          <h4>{issue.title}</h4>
+                          {issue.description && <p className="gz-issue-dek">{issue.description}</p>}
+                          {!link && <p className="gz-unavailable">Not available online</p>}
+                        </MaybeLink>
+                      </li>
                     )
                   })}
-                </div>
-              </>
-            )}
-          </>
+                </ul>
+              </div>
+            ))}
+          </section>
         )}
-      </section>
+
+        <aside className="gz-colophon">
+          <p>
+            The Sikh Gazette is the newsletter of the Sikh Student
+            Association at Northeastern. Issues open in a new tab.
+          </p>
+        </aside>
+      </div>
     </main>
   )
 }

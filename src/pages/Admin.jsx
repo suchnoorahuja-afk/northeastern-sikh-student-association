@@ -155,8 +155,8 @@ function Admin() {
             <main className="admin-page">
                 <div className="admin-login-card">
                     <img
-                        src="/nssa-logo.png"
-                        alt="SSAN Logo"
+                        src="/ssan-logo.png"
+                        alt="SSAN crest"
                     />
 
                     <p className="section-eyebrow">

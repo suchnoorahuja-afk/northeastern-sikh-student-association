@@ -11,8 +11,8 @@
 }
 
 .archive-visibility-switch:disabled { opacity: 0.6; cursor: wait; }
-.archive-visibility-switch:focus-visible { outline: 2px solid var(--nssa-blue); outline-offset: 4px; }
+.archive-visibility-switch:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; }
 .archive-switch-track { width: 48px; height: 28px; padding: 3px; box-sizing: border-box; border-radius: 20px; background: #737373; }
 .archive-switch-track span { display: block; width: 22px; height: 22px; border-radius: 50%; background: white; }
-.archive-visibility-switch[aria-checked="true"] .archive-switch-track { background: var(--nssa-blue, #2c20a5); }
+.archive-visibility-switch[aria-checked="true"] .archive-switch-track { background: var(--brand, var(--brand)); }
 .archive-visibility-switch[aria-checked="true"] .archive-switch-track span { transform: translateX(20px); }

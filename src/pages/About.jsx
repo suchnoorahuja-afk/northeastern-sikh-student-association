@@ -5,7 +5,7 @@ function About() {
                 <p className="section-eyebrow">OUR COMMUNITY</p>
                 <h1>About SSAN</h1>
                 <p>
-                    The Sikh Student Association at Northeastern brings students together
+                    The Northeastern Sikh Student Association brings students together
                     through Sikhi, service, community, and cultural engagement.
                 </p>
             </section>
@@ -128,7 +128,7 @@ function About() {
                 </div>
 
                 <div className="everyone-welcome">
-                    <img src="/nssa-logo.png" alt="SSAN logo" />
+                    <img src="/ssan-logo.png" alt="SSAN crest" />
 
                     <div>
                         <p className="section-eyebrow">EVERYONE IS WELCOME</p>

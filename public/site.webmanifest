@@ -4,8 +4,8 @@
   "description": "The Sikh Student Association at Northeastern community website.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#2c20a5",
+  "background_color": "#faf6ef",
+  "theme_color": "#8b0e13",
   "icons": [
     {
       "src": "/icon-192x192.png",

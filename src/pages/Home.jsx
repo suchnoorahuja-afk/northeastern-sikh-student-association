@@ -6,427 +6,288 @@ import {
   formatEventDate,
   isCurrentOrUpcomingEvent,
 } from '../lib/events'
-
 import {
   getGazettes,
   formatGazetteDate,
 } from '../lib/gazettes'
+import { getGalleryPhotoPage } from '../lib/gallery'
 import { safeExternalUrl } from '../lib/externalUrls'
+
+const pillars = [
+  {
+    gurmukhi: 'ਸਿੱਖੀ',
+    name: 'Sikhi',
+    text: 'Learning Sikh history, philosophy, and tradition through discussion, reflection, kirtan, and visits to the Gurdwara.',
+  },
+  {
+    gurmukhi: 'ਸੇਵਾ',
+    name: 'Seva',
+    text: 'Putting selfless service into practice through volunteering across Northeastern and the greater Boston community.',
+  },
+  {
+    gurmukhi: 'ਸੰਗਤ',
+    name: 'Sangat',
+    text: 'A community where students form friendships, support one another, and celebrate together throughout their time at Northeastern.',
+  },
+]
+
+function photoAlt(photo) {
+  return photo.alt_text || photo.caption || 'SSAN community event'
+}
 
 function Home() {
   const [events, setEvents] = useState([])
-  const [loadingEvents, setLoadingEvents] =
-    useState(true)
-
-  const [latestGazette, setLatestGazette] =
-    useState(null)
-
-  const [loadingGazette, setLoadingGazette] =
-    useState(true)
-  const latestGazetteLink = safeExternalUrl(
-    latestGazette?.link
-  )
+  const [loadingEvents, setLoadingEvents] = useState(true)
+  const [latestGazette, setLatestGazette] = useState(null)
+  const [loadingGazette, setLoadingGazette] = useState(true)
+  const [photos, setPhotos] = useState([])
+  const [loadingPhotos, setLoadingPhotos] = useState(true)
 
   useEffect(() => {
-    async function loadEvents() {
-      try {
-        const data = await getEvents()
-
+    getEvents()
+      .then((data) =>
         setEvents(
           data
-            .filter((event) =>
-              isCurrentOrUpcomingEvent(event.event_date)
-            )
-            .slice(0, 3)
+            .filter((event) => isCurrentOrUpcomingEvent(event.event_date))
+            .slice(0, 4)
         )
-      } catch (error) {
-        console.error(
-          'Could not load events:',
-          error
-        )
-      } finally {
-        setLoadingEvents(false)
-      }
-    }
+      )
+      .catch((error) => console.error('Could not load events:', error))
+      .finally(() => setLoadingEvents(false))
 
-    async function loadLatestGazette() {
-      try {
-        const data = await getGazettes()
+    getGazettes()
+      .then((data) => setLatestGazette(data[0] || null))
+      .catch((error) => console.error('Could not load Gazette:', error))
+      .finally(() => setLoadingGazette(false))
 
-        if (data.length > 0) {
-          setLatestGazette(data[0])
-        }
-      } catch (error) {
-        console.error(
-          'Could not load Gazette:',
-          error
-        )
-      } finally {
-        setLoadingGazette(false)
-      }
-    }
-
-    loadEvents()
-    loadLatestGazette()
+    getGalleryPhotoPage(0, 6)
+      .then((page) => setPhotos(page.photos))
+      .catch((error) => console.error('Could not load photos:', error))
+      .finally(() => setLoadingPhotos(false))
   }, [])
 
+  const leadPhoto = photos[0]
+  const galleryPhotos = photos.slice(1, 6)
+  const gazetteLink = safeExternalUrl(latestGazette?.link)
+
   return (
-    <main className="home">
-      <section className="hero">
-        <div className="hero-content">
-          <p className="hero-eyebrow">
-            SIKHI · SEVA · SANGAT
+    <main className="home hp">
+      {/* Introduction */}
+      <section className="hp-intro" aria-labelledby="hp-title">
+        <div className="hp-intro-text">
+          <p className="ed-kicker">
+            Northeastern University · Boston, Massachusetts
           </p>
 
-          <h1>
+          <h1 id="hp-title" className="hp-title">
             Sikh Student Association
-            <span>
-              at Northeastern
-            </span>
+            <span> at Northeastern</span>
           </h1>
 
-          <p className="hero-description">
-            Building a community rooted in Sikhi,
-            service, and connection at Northeastern
-            University.
+          <p className="hp-motto" lang="pa">
+            ਸਿੱਖੀ · ਸੇਵਾ · ਸੰਗਤ
           </p>
 
-          <div className="hero-buttons">
-            <Link
-              to="/schedule"
-              className="button button-gold"
-            >
-              Upcoming Events
-            </Link>
+          <p className="hp-lede">
+            A student community rooted in Sikhi, seva, and sangat. We
+            gather for kirtan and Gurpurabs, visit local Gurdwaras, serve
+            across Boston, and welcome anyone who wants to learn about
+            Sikhi, whether or not they are Sikh.
+          </p>
 
-            <Link
-              to="/applications"
-              className="button button-outline"
-            >
-              Get Involved
+          <div className="hp-intro-links">
+            <Link to="/schedule" className="ed-button">
+              See the schedule
+            </Link>
+            <Link to="/about" className="ed-link">
+              About SSAN
             </Link>
           </div>
         </div>
 
-        <div className="hero-logo">
-          <img
-            src="/nssa-logo.png"
-            alt="SSAN logo"
-          />
-        </div>
+        <figure
+          className={
+            leadPhoto ? 'hp-intro-figure' : 'hp-intro-figure hp-intro-figure-empty'
+          }
+        >
+          {leadPhoto ? (
+            <>
+              <img
+                src={leadPhoto.image_url}
+                alt={photoAlt(leadPhoto)}
+                fetchPriority="high"
+              />
+              {leadPhoto.caption && (
+                <figcaption>{leadPhoto.caption}</figcaption>
+              )}
+            </>
+          ) : (
+            !loadingPhotos && (
+              <img src="/ssan-logo.png" alt="SSAN crest" />
+            )
+          )}
+        </figure>
       </section>
 
-      {/* EVENTS */}
+      {/* Pillars */}
+      <section className="hp-pillars" aria-labelledby="hp-pillars-title">
+        <h2 id="hp-pillars-title" className="ed-section-label">
+          What we are built on
+        </h2>
 
-      <section className="upcoming-section">
-        <div className="section-heading">
-          <p className="section-eyebrow">
-            WHAT'S HAPPENING
-          </p>
+        <ol className="hp-pillar-list">
+          {pillars.map((pillar) => (
+            <li key={pillar.name}>
+              <p className="hp-pillar-gurmukhi" lang="pa" aria-hidden="true">
+                {pillar.gurmukhi}
+              </p>
+              <h3>{pillar.name}</h3>
+              <p>{pillar.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
 
-          <h2>Upcoming Events</h2>
-
-          <p>
-            Join us for community gatherings, seva,
-            discussions, and cultural events throughout
-            the semester.
-          </p>
-        </div>
+      {/* Upcoming events */}
+      <section className="hp-events" aria-labelledby="hp-events-title">
+        <header className="hp-section-head">
+          <h2 id="hp-events-title">On the calendar</h2>
+          <Link to="/schedule" className="ed-link">
+            Full schedule
+          </Link>
+        </header>
 
         {loadingEvents && (
-          <p className="schedule-status">
-            Loading upcoming events...
+          <p className="ed-status" role="status">Loading upcoming events…</p>
+        )}
+
+        {!loadingEvents && events.length === 0 && (
+          <p className="ed-status">
+            The next events have not been posted yet. Follow{' '}
+            <a href="https://www.instagram.com/nssaboston/" target="_blank" rel="noreferrer">
+              @nssaboston
+            </a>{' '}
+            for announcements.
           </p>
         )}
 
-        {!loadingEvents &&
-          events.length === 0 && (
-            <p className="schedule-status">
-              No upcoming events have been posted yet.
-            </p>
-          )}
+        {!loadingEvents && events.length > 0 && (
+          <ol className="hp-event-list">
+            {events.map((event) => {
+              const date = formatEventDate(event.event_date)
 
-        {!loadingEvents &&
-          events.length > 0 && (
-            <div className="event-grid">
-              {events.map((event) => {
-                const date =
-                  formatEventDate(
-                    event.event_date
-                  )
-
-                return (
-                  <article
-                    className="event-card"
-                    key={event.id}
-                  >
-                    <div className="event-date">
-                      <span>
-                        {date.month}
-                      </span>
-
-                      <strong>
-                        {date.day}
-                      </strong>
-                    </div>
-
-                    <div className="event-info">
-                      {event.category && (
-                        <p className="event-type">
-                          {
-                            event.category
-                          }
-                        </p>
-                      )}
-
-                      <h3>
-                        {event.title}
-                      </h3>
-
-                      {event.description && (
-                        <p>
-                          {
-                            event.description
-                          }
-                        </p>
-                      )}
-
-                      <p className="event-details">
-                        {event.time ||
-                          'Time TBD'}
-
-                        {event.location &&
-                          ` · ${event.location}`}
-                      </p>
-                    </div>
-                  </article>
-                )
-              })}
-            </div>
-          )}
-
-        <div className="section-button">
-          <Link
-            to="/schedule"
-            className="button button-blue"
-          >
-            View Full Schedule
-          </Link>
-        </div>
+              return (
+                <li key={event.id}>
+                  <time className="hp-event-date" dateTime={event.event_date}>
+                    <span>{date.month}</span>
+                    <strong>{date.day}</strong>
+                  </time>
+                  <div>
+                    {event.category && (
+                      <p className="ed-category">{event.category}</p>
+                    )}
+                    <h3>{event.title}</h3>
+                    <p className="hp-event-meta">
+                      {[event.time || 'Time to be announced', event.location]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </p>
+                  </div>
+                </li>
+              )
+            })}
+          </ol>
+        )}
       </section>
 
-      {/* ABOUT */}
+      {/* Photographs */}
+      {galleryPhotos.length >= 3 && (
+        <section className="hp-photos" aria-labelledby="hp-photos-title">
+          <header className="hp-section-head">
+            <h2 id="hp-photos-title">From our gatherings</h2>
+            <Link to="/gallery" className="ed-link">
+              Photo gallery
+            </Link>
+          </header>
 
-      <section className="about-section">
-        <div className="about-content">
-          <p className="section-eyebrow">
-            WHO WE ARE
-          </p>
+          <div className={`hp-photo-grid hp-photo-grid-${galleryPhotos.length}`}>
+            {galleryPhotos.map((photo) => (
+              <figure key={photo.id}>
+                <img src={photo.image_url} alt={photoAlt(photo)} loading="lazy" />
+                {photo.caption && <figcaption>{photo.caption}</figcaption>}
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
 
-          <h2>
-            Built around Sikhi, Seva, and Sangat
-          </h2>
+      {/* Sikh Gazette */}
+      <section className="hp-gazette" aria-labelledby="hp-gazette-title">
+        <div className="hp-gazette-inner">
+          <div className="hp-gazette-copy">
+            <p className="ed-kicker">The student publication of SSAN</p>
+            <h2 id="hp-gazette-title" className="gz-nameplate-small">
+              The Sikh Gazette
+            </h2>
 
-          <p>
-            SSAN is a community for Sikh students and
-            anyone interested in learning more about
-            Sikhi. We create spaces for connection,
-            service, reflection, cultural programming,
-            and interfaith engagement across
-            Northeastern.
-          </p>
+            {loadingGazette && <p role="status">Loading the latest issue…</p>}
 
-          <Link
-            to="/about"
-            className="text-link"
-          >
-            Learn more about SSAN →
-          </Link>
-        </div>
-
-        <div className="pillar-grid">
-          <article className="pillar-card">
-            <h3>Sikhi</h3>
-
-            <p>
-              Learn, reflect, and connect through
-              conversations about Sikh history,
-              values, and traditions.
-            </p>
-          </article>
-
-          <article className="pillar-card">
-            <h3>Seva</h3>
-
-            <p>
-              Serve others through volunteering,
-              community initiatives, and service
-              opportunities throughout Boston.
-            </p>
-          </article>
-
-          <article className="pillar-card">
-            <h3>Sangat</h3>
-
-            <p>
-              Build lasting friendships and create a
-              welcoming community for students across
-              Northeastern.
-            </p>
-          </article>
-        </div>
-      </section>
-
-      {/* GAZETTE */}
-
-      <section className="gazette-preview">
-        <div className="gazette-copy">
-          <p className="section-eyebrow">
-            THE SIKH GAZETTE
-          </p>
-
-          <h2>
-            Stay connected with the community
-          </h2>
-
-          <p>
-            Read our newsletter for SSAN updates,
-            community stories, event recaps, and
-            reflections from students.
-          </p>
-
-          <Link
-            to="/gazette"
-            className="button button-gold"
-          >
-            Explore the Sikh Gazette
-          </Link>
-        </div>
-
-        <div className="gazette-card">
-          {loadingGazette && (
-            <p>
-              Loading latest issue...
-            </p>
-          )}
-
-          {!loadingGazette &&
-            !latestGazette && (
-              <div className="home-gazette-empty">
-                <p className="gazette-label">
-                  SIKH GAZETTE
-                </p>
-
-                <h3>
-                  New issue coming soon
-                </h3>
-
-                <p>
-                  Check back for the latest
-                  Gazette publication.
-                </p>
-              </div>
+            {!loadingGazette && !latestGazette && (
+              <p>
+                Community stories, event recaps, and reflections from
+                students. New issues will appear here when published.
+              </p>
             )}
 
-          {!loadingGazette &&
-            latestGazette && (
+            {!loadingGazette && latestGazette && (
               <>
-                {latestGazette.cover_url && latestGazetteLink && (
-                  <a
-                    href={latestGazetteLink}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="home-gazette-cover-link"
-                    aria-label={`Open ${latestGazette.title}`}
-                  >
-                    <img
-                      src={latestGazette.cover_url}
-                      alt={`${latestGazette.title} cover`}
-                      className="home-gazette-cover"
-                      loading="eager"
-                      fetchPriority="high"
-                    />
-                  </a>
+                <p className="hp-gazette-issue">
+                  Latest issue · {formatGazetteDate(latestGazette.issue_date)}
+                </p>
+                <h3>{latestGazette.title}</h3>
+                {latestGazette.description && (
+                  <p>{latestGazette.description}</p>
                 )}
-
-                {latestGazette.cover_url && !latestGazetteLink && (
-                  <div className="home-gazette-cover-link">
-                    <img
-                      src={latestGazette.cover_url}
-                      alt={`${latestGazette.title} cover`}
-                      className="home-gazette-cover"
-                      loading="eager"
-                      fetchPriority="high"
-                    />
-                  </div>
-                )}
-
-                <div className="home-gazette-info">
-                  <p className="gazette-label">
-                    LATEST ISSUE
-                  </p>
-
-                  <h3>
-                    {latestGazette.title}
-                  </h3>
-
-                  <p className="home-gazette-date">
-                    {formatGazetteDate(
-                      latestGazette.issue_date
-                    )}
-                  </p>
-
-                  {latestGazette.description && (
-                    <p className="home-gazette-description">
-                      {
-                        latestGazette.description
-                      }
-                    </p>
-                  )}
-
-                  {latestGazetteLink ? <a
-                    href={latestGazetteLink}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-link"
-                  >
-                    Read issue →
-                  </a> : (
-                    <span className="gazette-link-unavailable">
-                      PDF currently unavailable
-                    </span>
-                  )}
-                </div>
               </>
             )}
+
+            <div className="hp-intro-links">
+              {gazetteLink && (
+                <a href={gazetteLink} target="_blank" rel="noreferrer" className="ed-button ed-button-light">
+                  Read this issue
+                </a>
+              )}
+              <Link to="/gazette" className="ed-link">
+                All issues
+              </Link>
+            </div>
+          </div>
+
+          {latestGazette?.cover_url && (
+            <div className="hp-gazette-cover">
+              <img
+                src={latestGazette.cover_url}
+                alt={`Cover of ${latestGazette.title}`}
+                loading="lazy"
+              />
+            </div>
+          )}
         </div>
       </section>
 
-      {/* CTA */}
-
-      <section className="cta-section">
-        <div>
-          <p className="section-eyebrow">
-            JOIN THE COMMUNITY
-          </p>
-
-          <h2>
-            There’s a place for you at SSAN.
-          </h2>
-
-          <p>
-            Come to an event, join our mailing list,
-            volunteer, or get involved with the
-            E-Board.
-          </p>
-        </div>
-
-        <Link
-          to="/applications"
-          className="button button-gold"
-        >
-          Get Involved
-        </Link>
+      {/* Invitation */}
+      <section className="hp-join" aria-labelledby="hp-join-title">
+        <h2 id="hp-join-title">Everyone is welcome in the sangat.</h2>
+        <p>
+          You do not need to be Sikh, or to know anything about Sikhi, to
+          join us. Come to an event, sign up for the mailing list, or find
+          a Gurdwara near campus.
+        </p>
+        <ul className="hp-join-links">
+          <li><Link to="/applications">Join the mailing list and get involved</Link></li>
+          <li><Link to="/gurdwaras">Gurdwaras in Greater Boston</Link></li>
+          <li><Link to="/eboard">Meet the executive board</Link></li>
+        </ul>
       </section>
     </main>
   )

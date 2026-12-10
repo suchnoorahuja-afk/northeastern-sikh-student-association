@@ -19,7 +19,7 @@
 .gallery-eyebrow {
     margin-top: 0;
     margin-bottom: 12px;
-    color: var(--nssa-blue);
+    color: var(--brand);
     font-size: 12px;
     font-weight: 800;
     letter-spacing: 1.8px;
@@ -29,7 +29,7 @@
 .gallery-heading h1 {
     margin-top: 0;
     margin-bottom: 18px;
-    color: #2c20a5;
+    color: var(--brand);
     font-size: clamp(32px, 4vw, 48px);
     line-height: 1.15;
     letter-spacing: -1.2px;
@@ -109,7 +109,7 @@
 }
 
 .gallery-photo:focus-visible {
-    outline: 4px solid #ffbf00;
+    outline: 4px solid var(--brand-gold);
     outline-offset: -4px;
 }
 
@@ -131,7 +131,7 @@
 
 .gallery-empty h2 {
     margin: 0 0 12px;
-    color: #2c20a5;
+    color: var(--brand);
     font-size: 34px;
 }
 
@@ -237,7 +237,7 @@
 }
 
 .gallery-photo:focus-visible .gallery-photo-caption { opacity: 1; }
-.gallery-lightbox-close:focus-visible { outline-color: var(--nssa-gold); }
+.gallery-lightbox-close:focus-visible { outline-color: var(--brand-gold); }
 .gallery-lightbox-content p { max-width: 70ch; overflow-wrap: anywhere; }
 @media (max-width: 760px) {
   .gallery-heading { padding: var(--section-space) var(--page-gutter); }
