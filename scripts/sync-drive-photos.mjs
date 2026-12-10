@@ -51,11 +51,40 @@ const dryRun = process.env.SYNC_DRY_RUN === '1'
 const maxPerRun = Number(process.env.SYNC_MAX_PER_RUN) || 40
 const folderId = requireEnv('DRIVE_FOLDER_ID')
 const serviceAccount = parseServiceAccount(requireEnv('GOOGLE_SERVICE_ACCOUNT_JSON'))
+const supabaseUrl = normalizeSupabaseUrl(requireEnv('SUPABASE_URL'))
 const supabase = createClient(
-  requireEnv('SUPABASE_URL'),
+  supabaseUrl,
   requireEnv('SUPABASE_SERVICE_ROLE_KEY'),
   { auth: { persistSession: false, autoRefreshToken: false } }
 )
+
+// Accept the project URL with extra paths (".../rest/v1/") or the dashboard
+// address (supabase.com/dashboard/project/<ref>); the client needs the bare
+// origin, e.g. https://abcd.supabase.co.
+function normalizeSupabaseUrl(raw) {
+  let url
+  try {
+    url = new URL(raw.includes('://') ? raw : `https://${raw}`)
+  } catch {
+    console.error('SUPABASE_URL is not a valid address. Use the Project URL, e.g. https://abcd.supabase.co')
+    process.exit(1)
+  }
+
+  const dashboardRef = url.pathname.match(/\/project\/([a-z0-9]{20})/i)
+  if (url.hostname.endsWith('supabase.com') && dashboardRef) {
+    return `https://${dashboardRef[1].toLowerCase()}.supabase.co`
+  }
+
+  if (url.hostname.endsWith('supabase.com')) {
+    console.error(
+      'SUPABASE_URL points at the Supabase website, not your project. ' +
+      'Use the Project URL from Project Settings -> Data API, e.g. https://abcd.supabase.co'
+    )
+    process.exit(1)
+  }
+
+  return url.origin
+}
 
 function parseServiceAccount(raw) {
   try {
@@ -184,7 +213,13 @@ async function getImportedIds() {
         'Table gallery_drive_imports is missing. Run docs/GALLERY-DRIVE-SYNC.sql in Supabase first.'
       )
     }
-    throw error
+    if (/invalid api key|jwt/i.test(error.message)) {
+      throw new Error(
+        'Supabase rejected SUPABASE_SERVICE_ROLE_KEY. Paste the secret key ' +
+        '(sb_secret_... or the legacy service_role key), not the publishable/anon key.'
+      )
+    }
+    throw new Error(`Supabase error: ${error.message}`)
   }
 
   return new Set(data.map((row) => row.drive_file_id))
@@ -259,6 +294,9 @@ async function importFile(token, file, displayOrder) {
 /* ---------- Main ---------- */
 
 async function main() {
+  console.log(`Supabase project: ${new URL(supabaseUrl).hostname}`)
+  console.log(`Google account: ${serviceAccount.client_email}`)
+
   const token = await getGoogleAccessToken()
   const [files, importedIds] = await Promise.all([
     listFolderImages(token),
