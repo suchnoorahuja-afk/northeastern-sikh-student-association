@@ -1,15 +1,3 @@
-.gallery-admin-intro {
-    max-width: 62ch;
-    margin: 0 0 10px;
-    color: var(--ink-soft, #4d4644);
-    line-height: 1.6;
-}
-
-.gallery-admin-small {
-    font-size: 14px;
-    color: var(--ink-muted, #6e6562);
-}
-
 .gallery-admin-grid {
     margin: 18px 0 0;
     padding: 0;

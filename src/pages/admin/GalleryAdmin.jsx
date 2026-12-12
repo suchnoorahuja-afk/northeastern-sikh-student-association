@@ -31,7 +31,7 @@ function GalleryAdmin() {
 
     return (
         <section className="admin-section">
-            <p className="gallery-admin-intro">
+            <p className="admin-intro">
                 Photos come from the{' '}
                 <a href={DRIVE_FOLDER_URL} target="_blank" rel="noreferrer">
                     SSAN Website Photos folder
@@ -41,7 +41,7 @@ function GalleryAdmin() {
                 description becomes its caption.
             </p>
 
-            <p className="gallery-admin-intro gallery-admin-small">
+            <p className="admin-intro admin-intro-small">
                 Need it sooner? Open the{' '}
                 <a href={SYNC_RUNS_URL} target="_blank" rel="noreferrer">
                     photo sync on GitHub

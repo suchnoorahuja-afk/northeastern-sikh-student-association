@@ -327,3 +327,23 @@
     color: var(--brand);
     text-underline-offset: 3px;
 }
+
+/* Short intro text at the top of a section (Schedule, Gallery) */
+.admin-intro {
+    max-width: 62ch;
+    margin: 0 0 10px;
+    color: var(--ink-soft, #4d4644);
+    line-height: 1.6;
+}
+
+.admin-intro-small {
+    font-size: 14px;
+    color: var(--ink-muted, #6e6562);
+}
+
+.admin-intro code {
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: var(--paper-deep, #f0e7d8);
+    font-size: 0.92em;
+}

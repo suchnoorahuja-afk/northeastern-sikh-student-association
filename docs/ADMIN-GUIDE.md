@@ -20,12 +20,7 @@ If access is denied, ask a current Supabase organization administrator to verify
 
 ## Schedule
 
-1. Open **Schedule** and download the current template if needed.
-2. Complete the workbook without renaming its expected columns.
-3. Upload it, read validation messages, and inspect the preview.
-4. Publish only when the preview is complete and correct.
-
-Publishing replaces the complete live schedule. If it fails, do not repeatedly publish. Read the error, retain the workbook, refresh the public Schedule page, and determine whether the previous schedule is still live.
+Events come from the SSAN Events Google Calendar, not from the admin site. Add, edit or delete an event in the calendar and the website follows within an hour. Events marked Private are left off. In an event's description, a line such as `Category: Seva` sets its category, and the first link becomes its "Event details" button. The admin **Schedule** section shows what is live. See [CALENDAR-SYNC.md](CALENDAR-SYNC.md).
 
 ## Sikh Gazette
 
@@ -55,9 +50,7 @@ Publishing replaces the complete archive. Store the prior workbook before publis
 
 ## Photo Gallery
 
-Upload an appropriate image, add a concise caption/alt description where requested, and save. Use the arrow controls to change display order. Check the public gallery after uploading.
-
-Deleting a photo is permanent and may remove the storage object. Keep the original file, verify the thumbnail/caption, and confirm only once.
+Photos come from the SSAN Website Photos folder in Google Drive, not from the admin site. Add or delete a photo in the folder and the website follows within an hour, newest first. A file's Drive description becomes its caption. The admin **Photo Gallery** section shows what is live. See [GALLERY-DRIVE-SYNC.md](GALLERY-DRIVE-SYNC.md).
 
 ## Get Involved
 
