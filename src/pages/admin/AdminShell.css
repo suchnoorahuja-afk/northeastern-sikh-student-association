@@ -347,3 +347,95 @@
     background: var(--paper-deep, #f0e7d8);
     font-size: 0.92em;
 }
+
+/* Pages: one row per public page with an on/off switch */
+.admin-pages-list {
+    margin: 22px 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--rule, #ddd1bf);
+}
+
+.admin-pages-list li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 18px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--rule, #ddd1bf);
+}
+
+.admin-pages-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 14px;
+}
+
+.admin-pages-name span {
+    font-weight: 600;
+}
+
+.admin-pages-name a {
+    color: var(--ink-muted, #6e6562);
+    font-size: 13px;
+}
+
+.admin-pages-state {
+    color: var(--ink-muted, #6e6562);
+    font-size: 13px;
+}
+
+.admin-pages-state.is-hidden {
+    color: var(--brand-deep, #5c0a0e);
+    font-weight: 600;
+}
+
+.admin-shell .admin-switch {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: #c9bfb2;
+    cursor: pointer;
+    transition: background 150ms ease;
+}
+
+.admin-shell .admin-switch[aria-checked='true'] {
+    background: var(--brand, #7d1016);
+}
+
+.admin-shell .admin-switch span {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    transition: transform 150ms ease;
+}
+
+.admin-shell .admin-switch[aria-checked='true'] span {
+    transform: translateX(20px);
+}
+
+.admin-shell .admin-switch:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+}
+
+.admin-shell .admin-switch:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-shell .admin-switch,
+    .admin-shell .admin-switch span {
+        transition: none;
+    }
+}

@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
 
+import { usePageVisibility } from '../lib/sitePages'
+
 const INSTAGRAM_URL = 'https://www.instagram.com/ssanboston/'
 
 // Shown on the Schedule page and homepage when no upcoming events are
@@ -7,6 +9,7 @@ const INSTAGRAM_URL = 'https://www.instagram.com/ssanboston/'
 function NoEvents({ category, onShowAll, headingLevel = 'h2' }) {
     const Heading = headingLevel
     const filtered = Boolean(category)
+    const { isVisible } = usePageVisibility()
 
     return (
         <div className="ed-empty" role="status">
@@ -37,16 +40,20 @@ function NoEvents({ category, onShowAll, headingLevel = 'h2' }) {
                 </li>
                 {!filtered && (
                     <>
+                        {isVisible('gurdwaras') && (
                         <li>
                             <Link className="ed-link" to="/gurdwaras">
                                 Visit a Gurdwara in Greater Boston
                             </Link>
                         </li>
+                        )}
+                        {isVisible('applications') && (
                         <li>
                             <Link className="ed-link" to="/applications">
                                 Get involved with SSAN
                             </Link>
                         </li>
+                        )}
                     </>
                 )}
             </ul>

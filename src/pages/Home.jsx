@@ -12,6 +12,8 @@ import {
 import { getGalleryPhotoPage, thumbnailProps } from '../lib/gallery'
 import { safeExternalUrl } from '../lib/externalUrls'
 import NoEvents from '../components/NoEvents'
+import PageLink from '../components/PageLink'
+import { usePageVisibility } from '../lib/sitePages'
 
 const pillars = [
   {
@@ -29,6 +31,12 @@ const pillars = [
     name: 'Sangat',
     text: 'A community where students form friendships, support one another, and celebrate together throughout their time at Northeastern.',
   },
+]
+
+const joinLinks = [
+  { page: 'applications', path: '/applications', text: 'Join the mailing list and get involved' },
+  { page: 'gurdwaras', path: '/gurdwaras', text: 'Gurdwaras in Greater Boston' },
+  { page: 'eboard', path: '/eboard', text: 'Meet the executive board' },
 ]
 
 function photoAlt(photo) {
@@ -172,6 +180,10 @@ function Home() {
   const galleryPhotos = photos.slice(HERO_PHOTO_COUNT, HERO_PHOTO_COUNT + 5)
   const gazetteLink = safeExternalUrl(latestGazette?.link)
 
+  // Sections for pages an admin has hidden are left out entirely.
+  const { isVisible } = usePageVisibility()
+  const visibleJoinLinks = joinLinks.filter((link) => isVisible(link.page))
+
   return (
     <main className="home hp">
       {/* Introduction */}
@@ -198,12 +210,12 @@ function Home() {
           </p>
 
           <div className="hp-intro-links">
-            <Link to="/schedule" className="ed-button">
+            <PageLink page="schedule" to="/schedule" className="ed-button">
               See the schedule
-            </Link>
-            <Link to="/about" className="ed-link">
+            </PageLink>
+            <PageLink page="about" to="/about" className="ed-link">
               About SSAN
-            </Link>
+            </PageLink>
           </div>
         </div>
 
@@ -238,6 +250,7 @@ function Home() {
       </section>
 
       {/* Upcoming events */}
+      {isVisible('schedule') && (
       <section className="hp-events" aria-labelledby="hp-events-title">
         <header className="hp-section-head">
           <h2 id="hp-events-title">On the calendar</h2>
@@ -280,9 +293,10 @@ function Home() {
           </ol>
         )}
       </section>
+      )}
 
       {/* Photographs */}
-      {galleryPhotos.length >= 3 && (
+      {isVisible('gallery') && galleryPhotos.length >= 3 && (
         <section className="hp-photos" aria-labelledby="hp-photos-title">
           <header className="hp-section-head">
             <h2 id="hp-photos-title">From our gatherings</h2>
@@ -303,6 +317,7 @@ function Home() {
       )}
 
       {/* Sikh Gazette */}
+      {isVisible('gazette') && (
       <section className="hp-gazette" aria-labelledby="hp-gazette-title">
         <div className="hp-gazette-inner">
           <div className="hp-gazette-copy">
@@ -355,6 +370,7 @@ function Home() {
           )}
         </div>
       </section>
+      )}
 
       {/* Invitation */}
       <section className="hp-join" aria-labelledby="hp-join-title">
@@ -364,11 +380,13 @@ function Home() {
           join us. Come to an event, sign up for the mailing list, or find
           a Gurdwara near campus.
         </p>
-        <ul className="hp-join-links">
-          <li><Link to="/applications">Join the mailing list and get involved</Link></li>
-          <li><Link to="/gurdwaras">Gurdwaras in Greater Boston</Link></li>
-          <li><Link to="/eboard">Meet the executive board</Link></li>
-        </ul>
+        {visibleJoinLinks.length > 0 && (
+          <ul className="hp-join-links">
+            {visibleJoinLinks.map((link) => (
+              <li key={link.page}><Link to={link.path}>{link.text}</Link></li>
+            ))}
+          </ul>
+        )}
       </section>
     </main>
   )

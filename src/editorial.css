@@ -1507,3 +1507,15 @@ a.gz-issue:hover h4 {
 .footer-column a:hover {
   color: var(--brand-gold-light);
 }
+
+/* Shown to signed-in board members on a page hidden in Admin -> Pages */
+.page-hidden-banner {
+  margin: 0;
+  padding: 10px 24px;
+  background: var(--brand-tint, #f6e9e8);
+  border-bottom: 1px solid var(--rule, #ddd1bf);
+  color: var(--brand-deep, #5c0a0e);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}

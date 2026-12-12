@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { usePageVisibility } from '../lib/sitePages'
 import { getEBoardMembers } from '../lib/eboard'
 
 function academicYear(today = new Date()) {
@@ -42,6 +43,7 @@ function MemberPortrait({ member }) {
 
 function EBoard() {
   const [members, setMembers] = useState([])
+  const { isVisible } = usePageVisibility()
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -87,7 +89,9 @@ function EBoard() {
           </ul>
         )}
 
+        {(isVisible('archive') || isVisible('applications')) && (
         <aside className="dir-notes">
+          {isVisible('archive') && (
           <div>
             <h2>Former leadership</h2>
             <p>
@@ -95,6 +99,8 @@ function EBoard() {
               <Link to="/archive">member archive</Link>.
             </p>
           </div>
+          )}
+          {isVisible('applications') && (
           <div>
             <h2>Serving on the board</h2>
             <p>
@@ -103,7 +109,9 @@ function EBoard() {
               when announced.
             </p>
           </div>
+          )}
         </aside>
+        )}
       </section>
     </main>
   )

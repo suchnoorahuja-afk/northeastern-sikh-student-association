@@ -7,6 +7,8 @@ import EBoardAdmin from './admin/EBoardAdmin'
 import MemberArchiveAdmin from './admin/MemberArchiveAdmin'
 import InvolvementAdmin from './admin/InvolvementAdmin'
 import GalleryAdmin from './admin/GalleryAdmin'
+import PagesAdmin from './admin/PagesAdmin'
+import { usePageVisibility } from '../lib/sitePages'
 import './admin/AdminShell.css'
 
 const ADMIN_SECTIONS = [
@@ -16,6 +18,7 @@ const ADMIN_SECTIONS = [
     { id: 'archive', label: 'Member Archive', path: '/archive', component: MemberArchiveAdmin },
     { id: 'involvement', label: 'Get Involved', path: '/applications', component: InvolvementAdmin },
     { id: 'gallery', label: 'Photo Gallery', path: '/gallery', component: GalleryAdmin },
+    { id: 'pages', label: 'Pages', component: PagesAdmin },
 ]
 
 function Admin() {
@@ -35,6 +38,7 @@ function Admin() {
     const [involvementCount, setInvolvementCount] =
         useState(0)
     const [galleryCount, setGalleryCount] = useState(0)
+    const { hidden: hiddenPages } = usePageVisibility()
 
     useEffect(() => {
         supabase.auth.getSession().then(({ data }) => {
@@ -232,6 +236,7 @@ function Admin() {
         archive: archiveCount,
         involvement: involvementCount,
         gallery: galleryCount,
+        pages: hiddenPages.size ? `${hiddenPages.size} hidden` : '',
     }
     const current =
         ADMIN_SECTIONS.find((section) => section.id === activeSection) ||
@@ -287,13 +292,15 @@ function Admin() {
                         <div className="admin-main-head">
                             <h1>{current.label}</h1>
 
-                            <a
-                                href={current.path}
-                                target="_blank"
-                                rel="noreferrer"
-                            >
-                                View page
-                            </a>
+                            {current.path && (
+                                <a
+                                    href={current.path}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                >
+                                    View page
+                                </a>
+                            )}
                         </div>
 
                         <ActiveAdmin

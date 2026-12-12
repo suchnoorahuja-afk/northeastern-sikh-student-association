@@ -18,6 +18,10 @@ import './editorial.css'
 
 import Home from './pages/Home'
 import RouteMetadata from './components/RouteMetadata'
+import PageGate from './components/PageGate'
+import PageLink from './components/PageLink'
+import PageVisibilityProvider from './components/PageVisibilityProvider'
+import { SITE_PAGES, usePageVisibility } from './lib/sitePages'
 
 const Schedule = lazy(() => import('./pages/Schedule'))
 const Gurdwaras = lazy(() => import('./pages/Gurdwaras'))
@@ -32,6 +36,8 @@ const NotFound = lazy(() => import('./pages/NotFound'))
 
 function SiteLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const { isVisible } = usePageVisibility()
+  const menuPages = SITE_PAGES.filter((page) => isVisible(page.slug))
   const menuButtonRef = useRef(null)
 
   useEffect(() => {
@@ -106,14 +112,11 @@ function SiteLayout() {
             }
           >
             <NavLink to="/" end className={navLinkClass} onClick={() => setMenuOpen(false)}>Home</NavLink>
-            <NavLink to="/schedule" className={navLinkClass} onClick={() => setMenuOpen(false)}>Schedule</NavLink>
-            <NavLink to="/eboard" className={navLinkClass} onClick={() => setMenuOpen(false)}>E-Board</NavLink>
-            <NavLink to="/gazette" className={navLinkClass} onClick={() => setMenuOpen(false)}>Sikh Gazette</NavLink>
-            <NavLink to="/gallery" className={navLinkClass} onClick={() => setMenuOpen(false)}>Photo Gallery</NavLink>
-            <NavLink to="/gurdwaras" className={navLinkClass} onClick={() => setMenuOpen(false)}>Gurdwaras</NavLink>
-            <NavLink to="/archive" className={navLinkClass} onClick={() => setMenuOpen(false)}>Member Archive</NavLink>
-            <NavLink to="/applications" className={navLinkClass} onClick={() => setMenuOpen(false)}>Get Involved</NavLink>
-            <NavLink to="/about" className={navLinkClass} onClick={() => setMenuOpen(false)}>About</NavLink>
+            {menuPages.map((page) => (
+              <NavLink key={page.slug} to={page.path} className={navLinkClass} onClick={() => setMenuOpen(false)}>
+                {page.label}
+              </NavLink>
+            ))}
           </div>
         </nav>
       </header>
@@ -131,39 +134,39 @@ function SiteLayout() {
 
         <Route
           path="/schedule"
-          element={<Schedule />}
+          element={<PageGate page="schedule"><Schedule /></PageGate>}
         />
 
-        <Route path="/gurdwaras" element={<Gurdwaras />} />
+        <Route path="/gurdwaras" element={<PageGate page="gurdwaras"><Gurdwaras /></PageGate>} />
 
         <Route
           path="/eboard"
-          element={<EBoard />}
+          element={<PageGate page="eboard"><EBoard /></PageGate>}
         />
 
         <Route
           path="/gazette"
-          element={<Gazette />}
+          element={<PageGate page="gazette"><Gazette /></PageGate>}
         />
 
         <Route
           path="/archive"
-          element={<MemberArchive />}
+          element={<PageGate page="archive"><MemberArchive /></PageGate>}
         />
 
         <Route
           path="/gallery"
-          element={<Gallery />}
+          element={<PageGate page="gallery"><Gallery /></PageGate>}
         />
 
         <Route
           path="/applications"
-          element={<Applications />}
+          element={<PageGate page="applications"><Applications /></PageGate>}
         />
 
         <Route
           path="/about"
-          element={<About />}
+          element={<PageGate page="about"><About /></PageGate>}
         />
 
         <Route
@@ -196,41 +199,21 @@ function SiteLayout() {
           <div className="footer-column">
             <h3>Explore</h3>
 
-            <Link to="/schedule">
-              Schedule
-            </Link>
-
-            <Link to="/eboard">
-              E-Board
-            </Link>
-
-            <Link to="/gazette">
-              Sikh Gazette
-            </Link>
-
-            <Link to="/gallery">
-              Photo Gallery
-            </Link>
-
-            <Link to="/gurdwaras">
-              Gurdwaras
-            </Link>
-
-            <Link to="/archive">
-              Member Archive
-            </Link>
-
-            <Link to="/about">
-              About
-            </Link>
+            {menuPages
+              .filter((page) => page.slug !== 'applications')
+              .map((page) => (
+                <Link key={page.slug} to={page.path}>
+                  {page.label}
+                </Link>
+              ))}
           </div>
 
           <div className="footer-column">
             <h3>Get Involved</h3>
 
-            <Link to="/applications">
+            <PageLink page="applications" to="/applications">
               Applications & Sign-Ups
-            </Link>
+            </PageLink>
 
             <a
               href="https://www.instagram.com/ssanboston/"
@@ -268,7 +251,9 @@ function SiteLayout() {
 function App() {
   return (
     <BrowserRouter>
-      <SiteLayout />
+      <PageVisibilityProvider>
+        <SiteLayout />
+      </PageVisibilityProvider>
     </BrowserRouter>
   )
 }

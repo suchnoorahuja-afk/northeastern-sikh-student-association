@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import PageLink from '../components/PageLink'
 
 import { supabase } from '../lib/supabase'
 import { safeExternalUrl } from '../lib/externalUrls'
@@ -80,12 +80,13 @@ function Applications() {
               View Opportunities
             </a>
 
-            <Link
+            <PageLink
+              page="schedule"
               to="/schedule"
               className="involvement-hero-outline"
             >
               Upcoming Events
-            </Link>
+            </PageLink>
           </div>
         </div>
       </section>
@@ -252,7 +253,8 @@ function Applications() {
           </div>
 
           <div className="involvement-path-grid">
-            <Link
+            <PageLink
+              page="schedule"
               to="/schedule"
               className="involvement-path involvement-path-events"
             >
@@ -266,7 +268,7 @@ function Applications() {
               </p>
 
               <strong>View Schedule →</strong>
-            </Link>
+            </PageLink>
 
             <a
               href="https://www.instagram.com/ssanboston/"
@@ -307,7 +309,8 @@ function Applications() {
               <strong>Join the List →</strong>
             </a>
 
-            <Link
+            <PageLink
+              page="eboard"
               to="/eboard"
               className="involvement-path"
             >
@@ -321,7 +324,7 @@ function Applications() {
               </p>
 
               <strong>Meet the Team →</strong>
-            </Link>
+            </PageLink>
           </div>
         </div>
       </section>

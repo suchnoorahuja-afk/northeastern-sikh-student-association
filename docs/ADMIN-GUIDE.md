@@ -58,6 +58,10 @@ Add or edit the title, description, link, deadline/status, and other requested d
 
 Test every submitted link in a new tab. Do not publish private forms, edit links, or documents that require unintended permissions.
 
+## Pages
+
+Switch a page off to hide it from the public, for example a section that is out of date or not ready yet. It leaves the menu, the footer and the links on other pages (including its section on the homepage), and its address shows a short "not available" notice. Its content is kept, so switching it back on restores it. While signed in you can still open a hidden page to check it; a banner marks it as hidden. Home and Admin cannot be hidden. The setting is stored in the `site_pages` table, created by [PAGE-VISIBILITY.sql](PAGE-VISIBILITY.sql).
+
 ## When something goes wrong
 
 - Copy the exact error text and note which action/file caused it; never include passwords or keys.
