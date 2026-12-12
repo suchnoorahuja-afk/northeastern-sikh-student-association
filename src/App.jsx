@@ -233,7 +233,7 @@ function SiteLayout() {
             </Link>
 
             <a
-              href="https://www.instagram.com/nssaboston/"
+              href="https://www.instagram.com/ssanboston/"
               target="_blank"
               rel="noreferrer"
             >

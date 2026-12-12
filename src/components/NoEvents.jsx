@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 
-const INSTAGRAM_URL = 'https://www.instagram.com/nssaboston/'
+const INSTAGRAM_URL = 'https://www.instagram.com/ssanboston/'
 
 // Shown on the Schedule page and homepage when no upcoming events are
 // posted. With a category filter on, it offers to clear the filter.
@@ -32,7 +32,7 @@ function NoEvents({ category, onShowAll, headingLevel = 'h2' }) {
                 )}
                 <li>
                     <a className="ed-link" href={INSTAGRAM_URL} target="_blank" rel="noreferrer">
-                        Follow @nssaboston for announcements
+                        Follow @SSANBoston for announcements
                     </a>
                 </li>
                 {!filtered && (
