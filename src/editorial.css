@@ -799,9 +799,14 @@ button.ed-link {
   box-shadow: 0 1px 0 rgb(255 255 255 / 8%), 0 24px 48px rgb(0 0 0 / 35%);
 }
 
-.hp-join {
+/* Narrower than the other sections, so it centres itself and keeps only the
+   page gutter: the shared side padding grows with the window and would
+   leave this box no room on very wide screens. */
+.hp > .hp-join {
+  box-sizing: content-box;
   max-width: calc(var(--content-width) * 0.72);
   margin: 0 auto;
+  padding-inline: var(--page-gutter);
   text-align: center;
 }
 
