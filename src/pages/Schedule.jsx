@@ -5,6 +5,7 @@ import {
   isCurrentOrUpcomingEvent,
 } from '../lib/events'
 import { safeExternalUrl } from '../lib/externalUrls'
+import NoEvents from '../components/NoEvents'
 
 const ALL = 'All events'
 
@@ -127,9 +128,7 @@ function Schedule() {
 
         {error && <p className="ed-status ed-status-error" role="alert">{error}</p>}
 
-        {!loading && !error && events.length === 0 && (
-          <p className="ed-status">No events have been posted yet.</p>
-        )}
+        {!loading && !error && events.length === 0 && <NoEvents />}
 
         {!loading && !error && events.length > 0 && (
           <>
@@ -156,14 +155,10 @@ function Schedule() {
                 </ol>
               </div>
             ) : (
-              <p className="ed-status">
-                No upcoming {category === ALL ? '' : `${category.toLowerCase()} `}
-                events are scheduled. Follow{' '}
-                <a href="https://www.instagram.com/nssaboston/" target="_blank" rel="noreferrer">
-                  @nssaboston
-                </a>{' '}
-                for announcements.
-              </p>
+              <NoEvents
+                category={category === ALL ? null : category}
+                onShowAll={() => setCategory(ALL)}
+              />
             )}
 
             {laterGroups.map((group) => (

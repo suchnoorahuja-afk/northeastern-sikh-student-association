@@ -11,6 +11,7 @@ import {
 } from '../lib/gazettes'
 import { getGalleryPhotoPage, thumbnailProps } from '../lib/gallery'
 import { safeExternalUrl } from '../lib/externalUrls'
+import NoEvents from '../components/NoEvents'
 
 const pillars = [
   {
@@ -249,15 +250,7 @@ function Home() {
           <p className="ed-status" role="status">Loading upcoming events…</p>
         )}
 
-        {!loadingEvents && events.length === 0 && (
-          <p className="ed-status">
-            The next events have not been posted yet. Follow{' '}
-            <a href="https://www.instagram.com/nssaboston/" target="_blank" rel="noreferrer">
-              @nssaboston
-            </a>{' '}
-            for announcements.
-          </p>
-        )}
+        {!loadingEvents && events.length === 0 && <NoEvents headingLevel="h3" />}
 
         {!loadingEvents && events.length > 0 && (
           <ol className="hp-event-list">
