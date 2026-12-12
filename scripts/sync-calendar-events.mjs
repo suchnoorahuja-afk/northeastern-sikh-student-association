@@ -21,7 +21,10 @@
     SUPABASE_SERVICE_ROLE_KEY    secret key (bypasses RLS; never in the site)
   Optional:
     SYNC_DRY_RUN=1               list what would change, change nothing
-    SYNC_ALLOW_EMPTY=1           let an empty calendar clear every event
+
+  An empty calendar clears the website's events (the Schedule page then says
+  nothing is scheduled). An unshared or deleted calendar is different: Google
+  answers "not found" and the run stops without changing anything.
 
   See docs/CALENDAR-SYNC.md.
 */
@@ -40,7 +43,6 @@ const SKIPPED_EVENT_TYPES = new Set(['outOfOffice', 'focusTime', 'workingLocatio
 const FIELDS = ['event_date', 'title', 'time', 'location', 'category', 'description', 'link']
 
 const dryRun = process.env.SYNC_DRY_RUN === '1'
-const allowEmpty = process.env.SYNC_ALLOW_EMPTY === '1'
 const calendarId = requireEnv('GOOGLE_CALENDAR_ID')
 const serviceAccount = readServiceAccount()
 const { supabase, supabaseUrl } = createAdminClient()
@@ -297,17 +299,6 @@ async function main() {
   if (skipped.untitled) notes.push(`${skipped.untitled} untitled event(s)`)
   if (skipped.other) notes.push(`${skipped.other} out-of-office/focus/working-location entr(ies)`)
   if (notes.length) console.log(`Skipped: ${notes.join(', ')}.`)
-
-  // Safety: an empty calendar usually means it was unshared or the ID
-  // changed, not that every event should come down.
-  if (wanted.size === 0 && rows.length > 0 && !allowEmpty) {
-    console.error(
-      'The calendar looks empty, so nothing was removed. If you really want no events on the ' +
-      'website, run the workflow with "Allow an empty calendar to clear the website" ticked.'
-    )
-    process.exitCode = 1
-    return
-  }
 
   if (dryRun) {
     toAdd.forEach(([, event]) => console.log(`  would add: ${event.event_date} ${event.title}`))

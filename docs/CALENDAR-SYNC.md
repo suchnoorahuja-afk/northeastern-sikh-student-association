@@ -32,12 +32,11 @@ Things to know:
 
 - `.github/workflows/sync-calendar-events.yml` runs `scripts/sync-calendar-events.mjs` every hour on GitHub Actions. You can also run it by hand: **Actions → Sync Google Calendar to schedule → Run workflow**.
   - **Only list what would change**: a dry run that changes nothing.
-  - **Allow an empty calendar to clear the website**: see *Safety* below.
 - The script signs in to Google as the same service account as the photo sync, `ssan-photo-sync@ssan-website.iam.gserviceaccount.com`, with read-only calendar access. The calendar is shared with it as **See all event details**.
 - Each website event in the `events` table records the calendar event it came from in `gcal_event_id`. Database setup: `docs/CALENDAR-SYNC.sql`.
 - Skipped: events marked Private, cancelled events, events without a title, and Google's out-of-office, focus-time and working-location entries.
 
-**Safety:** if the calendar appears empty while the website has events, the sync stops without removing anything and the run is marked as failed. This protects against the calendar being unshared or the ID changing. To deliberately clear every event, run the workflow by hand with **Allow an empty calendar to clear the website** ticked.
+**Empty calendar:** if the calendar has no events in range, the website shows none either, and the Schedule page says nothing is scheduled. If the calendar is unshared or deleted, Google reports it as not found and the sync stops without changing anything.
 
 ## Secrets (GitHub → Settings → Secrets and variables → Actions)
 
@@ -57,6 +56,5 @@ Open the latest run under GitHub **Actions** and read the **Sync events** step. 
 | `Missing required environment variable GOOGLE_CALENDAR_ID` | Add the secret in GitHub. |
 | `Calendar not found` | Check `GOOGLE_CALENDAR_ID`, and that the calendar is shared with the service account. |
 | `The Google Calendar API is not turned on` | Google Cloud → project `ssan-website` → APIs & Services → Library → **Google Calendar API** → Enable. |
-| `The calendar looks empty, so nothing was removed` | The calendar was emptied, unshared or replaced. See *Safety* above. |
 | `missing the sync column` | Run `docs/CALENDAR-SYNC.sql` in Supabase. |
 | `Supabase rejected SUPABASE_SERVICE_ROLE_KEY` | Re-paste the Supabase secret key into the GitHub secret. |

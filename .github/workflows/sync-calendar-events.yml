@@ -13,10 +13,6 @@ on:
         description: 'Only list what would change'
         type: boolean
         default: false
-      allow_empty:
-        description: 'Allow an empty calendar to clear the website'
-        type: boolean
-        default: false
 
 # Never run two syncs at once.
 concurrency:
@@ -48,4 +44,3 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           SYNC_DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
-          SYNC_ALLOW_EMPTY: ${{ inputs.allow_empty && '1' || '0' }}
