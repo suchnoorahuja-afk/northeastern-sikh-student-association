@@ -152,7 +152,7 @@
     color: white;
     font-size: 34px;
     line-height: 1;
-    cursor: pointer;
+    cursor: var(--cursor-link, pointer);
 }
 
 .gallery-lightbox-close:hover {

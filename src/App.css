@@ -145,7 +145,7 @@ body {
 
   background: var(--nssa-white);
 
-  cursor: pointer;
+  cursor: var(--cursor-link, pointer);
 }
 
 .nav-menu-button span {
@@ -563,7 +563,7 @@ body {
 
 .admin-form button {
   border: none;
-  cursor: pointer;
+  cursor: var(--cursor-link, pointer);
   font: inherit;
 }
 
@@ -585,7 +585,7 @@ body {
 
   font: inherit;
   font-weight: 700;
-  cursor: pointer;
+  cursor: var(--cursor-link, pointer);
 }
 
 .admin-dashboard-card {
@@ -695,7 +695,7 @@ body {
 
 .schedule-preview-header button {
   border: none;
-  cursor: pointer;
+  cursor: var(--cursor-link, pointer);
   font: inherit;
 }
 
@@ -806,7 +806,7 @@ body {
   font-size: 14px;
   font-weight: 700;
 
-  cursor: pointer;
+  cursor: var(--cursor-link, pointer);
 
   transition:
     background 0.2s ease,
@@ -904,7 +904,7 @@ body {
   font-size: 14px;
   font-weight: 700;
 
-  cursor: pointer;
+  cursor: var(--cursor-link, pointer);
 }
 
 .admin-delete-button:hover {
@@ -1053,7 +1053,7 @@ body {
 
 .eboard-form-actions .button {
   border: none;
-  cursor: pointer;
+  cursor: var(--cursor-link, pointer);
 }
 
 .eboard-photo-preview {
@@ -1184,7 +1184,7 @@ body {
   font-size: 18px;
   font-weight: 700;
 
-  cursor: pointer;
+  cursor: var(--cursor-link, pointer);
 }
 
 .eboard-order-buttons button:hover:not(:disabled) {
@@ -1256,7 +1256,7 @@ body {
 
 .admin-form-actions .button {
   border: none;
-  cursor: pointer;
+  cursor: var(--cursor-link, pointer);
 }
 
 .admin-current-card {
@@ -1349,7 +1349,7 @@ body {
   font-size: 18px;
   font-weight: 700;
 
-  cursor: pointer;
+  cursor: var(--cursor-link, pointer);
 }
 
 .admin-order-button:hover:not(:disabled) {

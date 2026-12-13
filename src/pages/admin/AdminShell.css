@@ -50,7 +50,7 @@
     font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 3px;
-    cursor: pointer;
+    cursor: var(--cursor-link, pointer);
 }
 
 /* Layout */
@@ -81,7 +81,7 @@
     font: inherit;
     font-size: 15px;
     text-align: left;
-    cursor: pointer;
+    cursor: var(--cursor-link, pointer);
 }
 
 .admin-nav button:hover {
@@ -399,7 +399,7 @@
     border: 0;
     border-radius: 999px;
     background: #c9bfb2;
-    cursor: pointer;
+    cursor: var(--cursor-link, pointer);
     transition: background 150ms ease;
 }
 
