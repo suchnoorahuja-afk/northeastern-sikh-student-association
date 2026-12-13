@@ -4,9 +4,11 @@
 
   Email the list address from an approved board account, and within about
   five minutes every subscriber in the Sheet gets their own copy: same
-  subject, formatting, pictures and attachments, with an unsubscribe line
-  added. Replies go to the main SSAN inbox, and a reply that says
-  "unsubscribe" marks that person in the Sheet's Unsubscribed column.
+  subject, formatting, pictures and attachments, with an unsubscribe link
+  added. The link opens a page (this script, deployed as a web app) where
+  one button marks that person in the Sheet's Unsubscribed column.
+  Replies go to the main SSAN inbox, and a reply that says "unsubscribe"
+  does the same.
 
   A free Gmail account can send to about 100 people a day. A bigger send
   pauses when the limit is reached and continues by itself as the limit
@@ -34,7 +36,11 @@ const CONFIG = {
 
   FOOTER_TEXT:
     "You're receiving this because you joined the SSAN mailing list " +
-    '(northeasternsikhs.org). To unsubscribe, reply "unsubscribe".',
+    '(northeasternsikhs.org).',
+
+  // The web app URL from Deploy > New deployment (ends in /exec). Until
+  // it is filled in, emails say to reply "unsubscribe" instead of a link.
+  UNSUBSCRIBE_PAGE: '',
 }
 
 /* ---------- Internals ---------- */
@@ -47,6 +53,8 @@ const LABEL_UNSUBSCRIBE_DONE = 'SSAN list/Unsubscribe handled'
 const KEEP_FOR_SUMMARY = 1 // quota kept back for the "sent" confirmation
 const TIME_BUDGET_MS = 4.5 * 60 * 1000 // Apps Script stops runs at 6 minutes
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+const PROP_SECRET = 'UNSUBSCRIBE_SECRET'
+const PROP_SHEET_ID = 'SPREADSHEET_ID'
 
 function onOpen() {
   SpreadsheetApp.getUi()
@@ -65,6 +73,7 @@ function install() {
   ScriptApp.newTrigger('processList').timeBased().everyMinutes(5).create()
   subscriberSheet_() // adds the Unsubscribed column if missing
   logSheet_()
+  rememberSpreadsheet_()
   SpreadsheetApp.getActive().toast('The mailing list is on. Emails to ' + CONFIG.LIST_ADDRESS + ' are sent within about 5 minutes.')
 }
 
@@ -80,6 +89,7 @@ function processList() {
   if (!lock.tryLock(1000)) return // a previous run is still going
   try {
     const started = Date.now()
+    rememberSpreadsheet_()
     handleUnsubscribes_()
     sendListEmails_(started)
   } finally {
@@ -151,8 +161,9 @@ function sendOne_(message, sender, started) {
     if (Date.now() - started > TIME_BUDGET_MS) return false
 
     const person = people[i]
-    GmailApp.sendEmail(person.email, content.subject, content.plain, {
-      htmlBody: content.html,
+    const footer = footerFor_(person.email)
+    GmailApp.sendEmail(person.email, content.subject, content.plain + footer.plain, {
+      htmlBody: content.html + footer.html,
       attachments: content.attachments,
       inlineImages: content.inlineImages,
       name: CONFIG.FROM_NAME,
@@ -197,20 +208,141 @@ function contentOf_(message) {
     inline.forEach((image) => attachments.push(image)) // can't place them: attach instead
   }
 
-  const footerHtml =
-    '<hr style="border:0;border-top:1px solid #ddd;margin:28px 0 12px">' +
-    '<p style="color:#777;font-size:12px;line-height:1.5">' + escapeHtml_(CONFIG.FOOTER_TEXT) + '</p>'
-
   return {
     subject: message.getSubject() || '(no subject)',
-    html: html + footerHtml,
-    plain: message.getPlainBody() + '\n\n--\n' + CONFIG.FOOTER_TEXT,
+    html: html,
+    plain: message.getPlainBody(),
     attachments: attachments,
     inlineImages: inlineImages,
   }
 }
 
+// Each person's footer carries their own unsubscribe link.
+function footerFor_(email) {
+  const link = unsubscribeLink_(email)
+  const style = 'color:#777;font-size:12px;line-height:1.5'
+  if (!link) {
+    const text = CONFIG.FOOTER_TEXT + ' To unsubscribe, reply "unsubscribe".'
+    return {
+      plain: '\n\n--\n' + text,
+      html: '<hr style="border:0;border-top:1px solid #ddd;margin:28px 0 12px">' +
+        '<p style="' + style + '">' + escapeHtml_(text) + '</p>',
+    }
+  }
+  return {
+    plain: '\n\n--\n' + CONFIG.FOOTER_TEXT + '\nUnsubscribe: ' + link,
+    html: '<hr style="border:0;border-top:1px solid #ddd;margin:28px 0 12px">' +
+      '<p style="' + style + '">' + escapeHtml_(CONFIG.FOOTER_TEXT) + ' ' +
+      '<a href="' + escapeHtml_(link) + '" style="color:#777;text-decoration:underline">Unsubscribe</a></p>',
+  }
+}
+
 /* ---------- Unsubscribes ---------- */
+
+function unsubscribeLink_(email) {
+  const page = String(CONFIG.UNSUBSCRIBE_PAGE || '').trim()
+  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(page)) return ''
+  return page + '?e=' + encodeURIComponent(email) + '&t=' + tokenFor_(email)
+}
+
+// A signature of the address, so a link only works for the address it
+// was sent to. The secret is made once and kept in the script's settings.
+function tokenFor_(email) {
+  const properties = PropertiesService.getScriptProperties()
+  let secret = properties.getProperty(PROP_SECRET)
+  if (!secret) {
+    secret = Utilities.getUuid() + Utilities.getUuid()
+    properties.setProperty(PROP_SECRET, secret)
+  }
+  const signature = Utilities.computeHmacSha256Signature(String(email).toLowerCase(), secret)
+  return Utilities.base64EncodeWebSafe(signature).replace(/=+$/, '').slice(0, 32)
+}
+
+function validToken_(email, token) {
+  if (!email || !token || !EMAIL_PATTERN.test(email)) return false
+  const expected = tokenFor_(email)
+  if (String(token).length !== expected.length) return false
+  let difference = 0
+  for (let i = 0; i < expected.length; i++) difference |= expected.charCodeAt(i) ^ String(token).charCodeAt(i)
+  return difference === 0
+}
+
+// The unsubscribe page. Opening the link only asks; the button does it,
+// because email security scanners open links before people do.
+function doGet(e) {
+  const email = String((e && e.parameter && e.parameter.e) || '').trim().toLowerCase()
+  const token = String((e && e.parameter && e.parameter.t) || '')
+  let body
+  if (!validToken_(email, token)) {
+    body = '<h1>This link isn\'t valid</h1>' +
+      '<p>Use the unsubscribe link in the most recent SSAN email, or reply "unsubscribe" to any SSAN email.</p>'
+  } else {
+    body = '<h1>Unsubscribe from the SSAN mailing list?</h1>' +
+      '<p><strong>' + escapeHtml_(email) + '</strong> will stop getting SSAN list emails.</p>' +
+      '<button id="go" type="button">Unsubscribe</button>' +
+      '<p id="status" role="status"></p>' +
+      '<script>' +
+      'var email = ' + JSON.stringify(email).replace(/</g, '\\u003c') + ';' +
+      'var token = ' + JSON.stringify(token).replace(/</g, '\\u003c') + ';' +
+      'var button = document.getElementById("go"), status = document.getElementById("status");' +
+      'button.onclick = function () {' +
+      '  button.disabled = true; status.textContent = "One moment…";' +
+      '  google.script.run' +
+      '    .withSuccessHandler(function (done) {' +
+      '      if (!done) { button.disabled = false; status.textContent = "That didn\u2019t work. Please try again."; return }' +
+      '      document.querySelector("h1").textContent = "You\u2019re unsubscribed";' +
+      '      button.remove();' +
+      '      status.textContent = "You won\u2019t get any more SSAN mailing list emails. To rejoin, sign up again at northeasternsikhs.org.";' +
+      '    })' +
+      '    .withFailureHandler(function () { button.disabled = false; status.textContent = "That didn\u2019t work. Please try again."; })' +
+      '    .confirmUnsubscribe(email, token);' +
+      '};' +
+      '</script>'
+  }
+  const page = '<!DOCTYPE html><html><head><base target="_top"><style>' +
+    'body{margin:0;padding:56px 24px;background:#faf6ef;color:#1f1b1a;font:16px/1.6 Georgia,serif}' +
+    'main{max-width:520px;margin:0 auto}' +
+    'h1{margin:0 0 16px;font-size:30px;line-height:1.15;font-weight:600}' +
+    'p{margin:0 0 20px;color:#4d4644;font-family:-apple-system,"Segoe UI",sans-serif}' +
+    'button{min-height:46px;padding:11px 22px;border:0;border-radius:2px;background:#8b0e13;color:#fff;font:600 15px -apple-system,"Segoe UI",sans-serif;cursor:pointer}' +
+    'button:disabled{opacity:.6;cursor:wait}' +
+    '.org{margin-bottom:32px;font:600 12px -apple-system,"Segoe UI",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8b0e13}' +
+    '</style></head><body><main><p class="org">Sikh Student Association at Northeastern</p>' + body + '</main></body></html>'
+  return HtmlService.createHtmlOutput(page)
+    .setTitle('Unsubscribe | SSAN mailing list')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+}
+
+// Called by the button on the unsubscribe page.
+function confirmUnsubscribe(email, token) {
+  email = String(email || '').trim().toLowerCase()
+  if (!validToken_(email, token)) return false
+  const lock = LockService.getScriptLock()
+  lock.waitLock(20000)
+  try {
+    markUnsubscribed_(email, 'link')
+    return true
+  } finally {
+    lock.releaseLock()
+  }
+}
+
+// Marks every row with this address. Returns how many rows matched.
+function markUnsubscribed_(email, how) {
+  const sheet = subscriberSheet_()
+  const columns = columns_(sheet)
+  const rows = sheet.getDataRange().getValues()
+  const stamp = 'Yes, ' + Utilities.formatDate(new Date(), 'America/New_York', 'yyyy-MM-dd') + ' (' + how + ')'
+  let marked = 0
+  for (let r = 1; r < rows.length; r++) {
+    if (String(rows[r][columns.email]).trim().toLowerCase() === email) {
+      sheet.getRange(r + 1, columns.unsubscribed + 1).setValue(stamp)
+      marked += 1
+    }
+  }
+  if (marked) console.log('Unsubscribed (' + how + '): ' + email)
+  return marked
+}
 
 // A reply whose subject, or first line, says "unsubscribe" marks that
 // address in the Unsubscribed column.
@@ -219,9 +351,6 @@ function handleUnsubscribes_() {
   const threads = GmailApp.search('in:inbox -from:me unsubscribe -label:"' + LABEL_UNSUBSCRIBE_DONE + '" newer_than:30d', 0, 30)
   if (threads.length === 0) return
 
-  const sheet = subscriberSheet_()
-  const columns = columns_(sheet)
-  const rows = sheet.getDataRange().getValues()
   const listAddress = CONFIG.LIST_ADDRESS.toLowerCase()
 
   threads.forEach((thread) => {
@@ -231,13 +360,7 @@ function handleUnsubscribes_() {
       const firstLine = (message.getPlainBody() || '').trim().split('\n')[0] || ''
       if (!/unsubscribe/i.test(message.getSubject()) && !/^\s*unsubscribe\b/i.test(firstLine)) return
 
-      for (let r = 1; r < rows.length; r++) {
-        if (String(rows[r][columns.email]).trim().toLowerCase() === from) {
-          sheet.getRange(r + 1, columns.unsubscribed + 1).setValue('Yes, ' + Utilities.formatDate(new Date(), 'America/New_York', 'yyyy-MM-dd'))
-          rows[r][columns.unsubscribed] = 'Yes'
-          console.log('Unsubscribed: ' + from)
-        }
-      }
+      markUnsubscribed_(from, 'reply')
     })
     thread.addLabel(label_(LABEL_UNSUBSCRIBE_DONE))
   })
@@ -245,9 +368,24 @@ function handleUnsubscribes_() {
 
 /* ---------- The Sheet ---------- */
 
+// The unsubscribe page runs outside the Sheet, so it finds the Sheet by
+// the ID saved here whenever the script runs from it.
+function rememberSpreadsheet_() {
+  const active = SpreadsheetApp.getActive()
+  if (active) PropertiesService.getScriptProperties().setProperty(PROP_SHEET_ID, active.getId())
+}
+
+function spreadsheet_() {
+  const active = SpreadsheetApp.getActive()
+  if (active) return active
+  const id = PropertiesService.getScriptProperties().getProperty(PROP_SHEET_ID)
+  if (!id) throw new Error('Spreadsheet not known yet: run "Check for emails now" from the Sheet once.')
+  return SpreadsheetApp.openById(id)
+}
+
 // The form responses sheet: the first sheet with an "Email" column.
 function subscriberSheet_() {
-  const sheets = SpreadsheetApp.getActive().getSheets()
+  const sheets = spreadsheet_().getSheets()
   for (let i = 0; i < sheets.length; i++) {
     const sheet = sheets[i]
     if (sheet.getName() === LOG_SHEET || sheet.getLastColumn() === 0) continue
@@ -294,7 +432,7 @@ function subscribers_() {
 }
 
 function logSheet_() {
-  const spreadsheet = SpreadsheetApp.getActive()
+  const spreadsheet = spreadsheet_()
   let sheet = spreadsheet.getSheetByName(LOG_SHEET)
   if (!sheet) {
     sheet = spreadsheet.insertSheet(LOG_SHEET)
