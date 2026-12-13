@@ -44,13 +44,14 @@ body {
   text-wrap: pretty;
 }
 
-/* Cursor: a small maroon dot, with a gold ring over anything clickable.
-   Mouse and trackpad only; text fields keep the text cursor. The cream
-   and dark edges keep both visible on paper and on maroon bands. */
+/* Cursor: a maroon dot with a ring joined to it. The ring is maroon too,
+   and turns gold over anything clickable; the shape and size stay the same.
+   Mouse and trackpad only; text fields keep the text cursor. A thin cream
+   edge (dark when gold) keeps it visible on paper and on maroon bands. */
 @media (hover: hover) and (pointer: fine) {
   :root {
-    --cursor-dot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Ccircle cx='8' cy='8' r='5' fill='%238b0e13' stroke='%23fffcf7' stroke-width='1.5'/%3E%3C/svg%3E") 8 8, auto;
-    --cursor-link: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Ccircle cx='14' cy='14' r='11' fill='none' stroke='%235c0a0e' stroke-width='3.5'/%3E%3Ccircle cx='14' cy='14' r='11' fill='none' stroke='%23d4a64a' stroke-width='2'/%3E%3Ccircle cx='14' cy='14' r='4' fill='%238b0e13' stroke='%23fffcf7' stroke-width='1'/%3E%3C/svg%3E") 14 14, pointer;
+    --cursor-dot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Ccircle cx='11' cy='11' r='10' fill='%23fffcf7'/%3E%3Ccircle cx='11' cy='11' r='9' fill='%238b0e13'/%3E%3Ccircle cx='11' cy='11' r='6' fill='%238b0e13'/%3E%3C/svg%3E") 11 11, auto;
+    --cursor-link: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Ccircle cx='11' cy='11' r='10' fill='%235c0a0e'/%3E%3Ccircle cx='11' cy='11' r='9' fill='%23d4a64a'/%3E%3Ccircle cx='11' cy='11' r='6' fill='%238b0e13'/%3E%3C/svg%3E") 11 11, pointer;
   }
 
   html {
