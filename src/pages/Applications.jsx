@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import PageLink from '../components/PageLink'
+import MailingListSignup from '../components/MailingListSignup'
 
 import { supabase } from '../lib/supabase'
 import { safeExternalUrl } from '../lib/externalUrls'
@@ -289,11 +290,7 @@ function Applications() {
             </a>
 
             <a
-              href={safeExternalUrl(
-                'https://gmail.us5.list-manage.com/subscribe?u=1fdfb113ed921fad4b3c0cd80&id=55687c23cc'
-              )}
-              target="_blank"
-              rel="noopener noreferrer"
+              href="#mailing-list"
               className="involvement-path involvement-path-mailing"
             >
               <span>03</span>
@@ -306,7 +303,7 @@ function Applications() {
                 updates delivered directly to you.
               </p>
 
-              <strong>Join the List →</strong>
+              <strong>Sign Up Below ↓</strong>
             </a>
 
             <PageLink
@@ -326,6 +323,12 @@ function Applications() {
               <strong>Meet the Team →</strong>
             </PageLink>
           </div>
+        </div>
+      </section>
+
+      <section className="involvement-mailing-section">
+        <div className="involvement-container">
+          <MailingListSignup id="mailing-list" />
         </div>
       </section>
     </main>

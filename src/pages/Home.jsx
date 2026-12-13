@@ -13,6 +13,7 @@ import { getGalleryPhotoPage, thumbnailProps } from '../lib/gallery'
 import { eventPath } from '../lib/calendarFiles'
 import { safeExternalUrl } from '../lib/externalUrls'
 import NoEvents from '../components/NoEvents'
+import MailingListSignup from '../components/MailingListSignup'
 import PageLink from '../components/PageLink'
 import { usePageVisibility } from '../lib/sitePages'
 
@@ -35,7 +36,7 @@ const pillars = [
 ]
 
 const joinLinks = [
-  { page: 'applications', path: '/applications', text: 'Join the mailing list and get involved' },
+  { page: 'applications', path: '/applications', text: 'Get involved with SSAN' },
   { page: 'gurdwaras', path: '/gurdwaras', text: 'Gurdwaras in Greater Boston' },
   { page: 'eboard', path: '/eboard', text: 'Meet the executive board' },
 ]
@@ -383,6 +384,7 @@ function Home() {
           join us. Come to an event, sign up for the mailing list, or find
           a Gurdwara near campus.
         </p>
+        <MailingListSignup id="mailing-list" headingLevel="h3" compact />
         {visibleJoinLinks.length > 0 && (
           <ul className="hp-join-links">
             {visibleJoinLinks.map((link) => (

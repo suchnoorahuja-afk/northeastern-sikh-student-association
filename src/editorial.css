@@ -1746,3 +1746,154 @@ a.gz-issue:hover h4 {
     font-size: 32px;
   }
 }
+
+/* ---------- Mailing list sign-up (Get Involved, homepage) ---------- */
+
+.ml-signup {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: start;
+  padding: clamp(26px, 4vw, 44px);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--brand);
+  background: var(--paper-white);
+  text-align: left;
+  scroll-margin-top: 110px;
+}
+
+.ml-signup-copy h2,
+.ml-signup-copy h3 {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(26px, 2.6vw, 34px);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.ml-signup-copy p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.ml-signup-form {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+
+.ml-signup-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 14px;
+  width: 100%;
+}
+
+.ml-signup-fields label {
+  display: grid;
+  gap: 6px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ml-signup-email {
+  grid-column: 1 / -1;
+}
+
+.ml-signup-fields input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  background: #fff;
+  color: var(--ink);
+  font: 400 16px/1.3 var(--sans);
+}
+
+.ml-signup-fields input:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 1px;
+}
+
+/* Hidden from people; only bots fill it in. */
+.ml-signup .ml-signup-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.ml-signup-form .ed-button {
+  min-width: 140px;
+  cursor: pointer;
+}
+
+.ml-signup-form .ed-button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.ml-signup-problem {
+  margin: 0;
+  color: #8a2c20;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ml-signup-problem a {
+  color: inherit;
+}
+
+.ml-signup-note {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ml-signup-done {
+  align-self: center;
+  padding: 18px 20px;
+  border-left: 3px solid var(--brand-gold);
+  background: var(--paper);
+}
+
+.ml-signup-done p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.ml-signup-done-title {
+  margin-bottom: 4px !important;
+  color: var(--ink) !important;
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.ml-signup-compact {
+  margin: 0 0 36px;
+}
+
+@media (max-width: 760px) {
+  .ml-signup {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 420px) {
+  .ml-signup-fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+.involvement-mailing-section {
+  padding: 0 24px 105px;
+  background: white;
+}
