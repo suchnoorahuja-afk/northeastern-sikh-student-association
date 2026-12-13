@@ -58,6 +58,10 @@ Add or edit the title, description, link, deadline/status, and other requested d
 
 Test every submitted link in a new tab. Do not publish private forms, edit links, or documents that require unintended permissions.
 
+## Mailing list
+
+People sign up on the website; their details land in the SSAN Mailing List Google Sheet. To email everyone, send one email to the list address (the SSAN Gmail with `+list`) from an approved account; every subscriber gets a copy within about 5 minutes (up to about 100 a day). Setup and details: [MAILING-LIST.md](MAILING-LIST.md).
+
 ## Announcement
 
 A one-line banner across the top of every page for news that shouldn't be missed: a room change, this week's Gurpurab program, applications closing. Write the message (up to 240 characters), optionally add an `https://` link (shown as "Details"), and click **Show on website**. **Turn banner off** when it's no longer current. Visitors can close the banner; a new or edited message shows again. Created by [UPDATE-2026-12.sql](UPDATE-2026-12.sql).
