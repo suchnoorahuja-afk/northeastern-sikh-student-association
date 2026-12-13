@@ -8,7 +8,7 @@ import './Applications.css'
 
 function formatStatus(status) {
   if (status === 'coming-soon') {
-    return 'Coming Soon'
+    return 'Coming soon'
   }
 
   if (status === 'closed') {
@@ -60,17 +60,11 @@ function Applications() {
     <main className="involvement-page">
       <section className="involvement-hero">
         <div className="involvement-hero-content">
-          <p className="involvement-eyebrow">
-            GET INVOLVED
-          </p>
-
-          <h1>Find your place in SSAN</h1>
-
+          <h1>Get involved</h1>
           <p>
-            Explore leadership opportunities,
-            applications, service, events, and other
-            ways to take part in the Sikh community at
-            Northeastern.
+            Open applications and sign-ups, the SSAN
+            mailing list, and other ways to take part in
+            the Sikh community at Northeastern.
           </p>
 
           <div className="involvement-hero-buttons">
@@ -78,7 +72,7 @@ function Applications() {
               href="#opportunities"
               className="involvement-gold-button"
             >
-              View Opportunities
+              See what is open
             </a>
 
             <PageLink
@@ -86,59 +80,48 @@ function Applications() {
               to="/schedule"
               className="involvement-hero-outline"
             >
-              Upcoming Events
+              Upcoming events
             </PageLink>
           </div>
         </div>
       </section>
 
       <section
-        className="involvement-opportunities-section"
+        className="involvement-section"
         id="opportunities"
       >
         <div className="involvement-container">
           <div className="involvement-section-heading">
-            <p className="involvement-eyebrow">
-              CURRENT OPPORTUNITIES
-            </p>
-
-            <h2>Ways to get involved</h2>
-
+            <h2>Applications and sign-ups</h2>
             <p>
-              See what is currently open and find an
-              opportunity that fits how you want to
-              contribute.
+              Board positions, volunteer roles and event
+              sign-ups are listed here while they are open.
             </p>
           </div>
 
           {loading && (
-            <div className="involvement-state">
-              Loading opportunities...
-            </div>
+            <p className="involvement-state">
+              Loading opportunities…
+            </p>
           )}
 
           {!loading && error && (
-            <div className="involvement-state involvement-error" role="alert">
+            <p className="involvement-state involvement-error" role="alert">
               {error}
-            </div>
+            </p>
           )}
 
           {!loading &&
             !error &&
             opportunities.length === 0 && (
               <div className="involvement-empty">
-                <p className="involvement-eyebrow">
-                  CHECK BACK SOON
-                </p>
-
                 <h3>
-                  No opportunities are open right now.
+                  Nothing is open right now.
                 </h3>
-
                 <p>
-                  Follow SSAN on Instagram or check
-                  back later for new applications and
-                  sign-ups.
+                  New applications and sign-ups are
+                  announced on Instagram and the mailing
+                  list below.
                 </p>
               </div>
             )}
@@ -146,7 +129,7 @@ function Applications() {
           {!loading &&
             !error &&
             opportunities.length > 0 && (
-              <div className="involvement-feature-list">
+              <ul className="involvement-list">
                 {opportunities.map(
                   (opportunity) => {
                     const status =
@@ -155,178 +138,117 @@ function Applications() {
                       safeExternalUrl(opportunity.link)
 
                     return (
-                      <article
-                        className="involvement-feature"
+                      <li
+                        className="involvement-item"
                         key={opportunity.id}
                       >
-                        <div className="involvement-feature-accent" />
-
-                        <div className="involvement-feature-main">
-                          <div className="involvement-feature-copy">
-                            <div className="involvement-feature-meta">
-                              {opportunity.category && (
-                                <span className="involvement-category">
-                                  {
-                                    opportunity.category
-                                  }
-                                </span>
-                              )}
-
-                              <span
-                                className={`involvement-status involvement-status-${status}`}
-                              >
-                                {formatStatus(
-                                  status
-                                )}
-                              </span>
-                            </div>
-
-                            <h3>
-                              {opportunity.title}
-                            </h3>
-
-                            {opportunity.description && (
-                              <p>
-                                {
-                                  opportunity.description
-                                }
-                              </p>
-                            )}
-                          </div>
-
-                          <div className="involvement-feature-action">
-                            {status === 'open' &&
-                              opportunityLink && (
-                                <a
-                                  href={
-                                    opportunityLink
-                                  }
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  className="involvement-primary-button"
-                                >
-                                  Apply / Sign Up
-                                </a>
-                              )}
-
-                            {status === 'open' &&
-                              !opportunityLink && (
-                                <span className="involvement-unavailable">
-                                  Details coming soon
-                                </span>
-                              )}
-
-                            {status ===
-                              'coming-soon' && (
-                              <span className="involvement-unavailable">
-                                Link coming soon
+                        <div className="involvement-item-copy">
+                          <p className="involvement-item-meta">
+                            {opportunity.category && (
+                              <span className="involvement-category">
+                                {opportunity.category}
                               </span>
                             )}
+                            <span
+                              className={`involvement-status involvement-status-${status}`}
+                            >
+                              {formatStatus(status)}
+                            </span>
+                          </p>
 
-                            {status === 'closed' && (
-                              <span className="involvement-unavailable">
-                                This opportunity is
-                                closed
-                              </span>
-                            )}
-                          </div>
+                          <h3>{opportunity.title}</h3>
+
+                          {opportunity.description && (
+                            <p>{opportunity.description}</p>
+                          )}
                         </div>
-                      </article>
+
+                        <div className="involvement-item-action">
+                          {status === 'open' &&
+                            opportunityLink && (
+                              <a
+                                href={opportunityLink}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="involvement-primary-button"
+                              >
+                                Apply / Sign up
+                              </a>
+                            )}
+
+                          {status === 'open' &&
+                            !opportunityLink && (
+                              <span className="involvement-unavailable">
+                                Details coming soon
+                              </span>
+                            )}
+
+                          {status === 'coming-soon' && (
+                            <span className="involvement-unavailable">
+                              Link coming soon
+                            </span>
+                          )}
+
+                          {status === 'closed' && (
+                            <span className="involvement-unavailable">
+                              This opportunity is closed
+                            </span>
+                          )}
+                        </div>
+                      </li>
                     )
                   }
                 )}
-              </div>
+              </ul>
             )}
         </div>
       </section>
 
-      <section className="involvement-more-section">
-        <div className="involvement-container">
-          <div className="involvement-section-heading involvement-more-heading">
-            <p className="involvement-eyebrow">
-              MORE WAYS TO CONNECT
-            </p>
+      <section className="involvement-section involvement-more">
+        <div className="involvement-container involvement-more-layout">
+          <h2>
+            You do not need a position to be part of
+            the community.
+          </h2>
 
-            <h2>
-              You do not need a position to be part of
-              the community.
-            </h2>
-          </div>
+          <ul className="involvement-paths">
+            <li>
+              <PageLink page="schedule" to="/schedule">
+                <strong>Come to an event</strong>
+                <span>
+                  Gatherings, seva, discussions and
+                  social events, open to everyone.
+                </span>
+              </PageLink>
+            </li>
 
-          <div className="involvement-path-grid">
-            <PageLink
-              page="schedule"
-              to="/schedule"
-              className="involvement-path involvement-path-events"
-            >
-              <span>01</span>
+            <li>
+              <a
+                href="https://www.instagram.com/ssanboston/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                <strong>Follow @SSANBoston</strong>
+                <span>
+                  Announcements, event photos and new
+                  applications on Instagram.
+                </span>
+              </a>
+            </li>
 
-              <h3>Attend an Event</h3>
-
-              <p>
-                Join community gatherings, seva,
-                discussions, and social events.
-              </p>
-
-              <strong>View Schedule →</strong>
-            </PageLink>
-
-            <a
-              href="https://www.instagram.com/ssanboston/"
-              target="_blank"
-              rel="noreferrer"
-              className="involvement-path"
-            >
-              <span>02</span>
-
-              <h3>Follow SSAN</h3>
-
-              <p>
-                Keep up with announcements, events,
-                applications, and community updates.
-              </p>
-
-              <strong>Instagram →</strong>
-            </a>
-
-            <a
-              href="#mailing-list"
-              className="involvement-path involvement-path-mailing"
-            >
-              <span>03</span>
-
-              <h3>Join the Mailing List</h3>
-
-              <p>
-                Get SSAN announcements, upcoming
-                events, opportunities, and community
-                updates delivered directly to you.
-              </p>
-
-              <strong>Sign Up Below ↓</strong>
-            </a>
-
-            <PageLink
-              page="eboard"
-              to="/eboard"
-              className="involvement-path"
-            >
-              <span>04</span>
-
-              <h3>Meet the E-Board</h3>
-
-              <p>
-                Learn more about the students helping
-                lead SSAN.
-              </p>
-
-              <strong>Meet the Team →</strong>
-            </PageLink>
-          </div>
+            <li>
+              <PageLink page="eboard" to="/eboard">
+                <strong>Meet the E-Board</strong>
+                <span>
+                  The students who run SSAN this year.
+                </span>
+              </PageLink>
+            </li>
+          </ul>
         </div>
       </section>
 
-      <section className="involvement-mailing-section">
+      <section className="involvement-section involvement-mailing">
         <div className="involvement-container">
           <MailingListSignup id="mailing-list" />
         </div>

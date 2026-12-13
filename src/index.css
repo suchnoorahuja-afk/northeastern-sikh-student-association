@@ -30,11 +30,11 @@ body {
   --content-width: 1160px;
   --page-gutter: clamp(18px, 4vw, 48px);
   --section-space: clamp(52px, 7vw, 88px);
-  --radius-small: 6px;
-  --radius-surface: 12px;
+  --radius-small: 3px;
+  --radius-surface: 4px;
   --border-soft: #e4e2dc;
-  --shadow-soft: 0 4px 18px rgb(92 10 14 / 6%);
-  --transition-ui: 160ms ease;
+  --shadow-soft: none;
+  --transition-ui: 160ms ease-out;
 }
 
 :where(a, button, input, select, textarea):focus-visible {

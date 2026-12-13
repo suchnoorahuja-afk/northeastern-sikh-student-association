@@ -21,10 +21,10 @@
 
 .gurdwara h2 {
   margin: 0;
-  color: var(--brand);
+  color: var(--ink);
   font-size: clamp(28px, 3vw, 38px);
-  line-height: 1.18;
-  letter-spacing: -0.8px;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
 }
 
 .gurdwara-organization {
@@ -60,8 +60,8 @@
 .gurdwara-schedule h3 {
   margin: 0 0 18px;
   padding-bottom: 14px;
-  border-bottom: 2px solid var(--brand-gold);
-  color: var(--brand-deep);
+  border-bottom: 1px solid var(--rule-strong);
+  color: var(--ink);
   font-size: 20px;
   line-height: 1.3;
 }
@@ -84,8 +84,9 @@
   margin: 0;
   padding: 10px 0;
   border-bottom: 1px solid var(--border-soft);
-  color: var(--brand-deep);
-  font-weight: 700;
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .gurdwara-program {
@@ -98,8 +99,9 @@
 }
 
 .gurdwara-program dt {
-  color: var(--brand-deep);
-  font-weight: 700;
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .gurdwara-program dd {

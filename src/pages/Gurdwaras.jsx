@@ -23,13 +23,13 @@ function Gurdwaras() {
               {gurdwara.organization && <p className="gurdwara-organization">{gurdwara.organization}</p>}
               <address>{gurdwara.address.map((line) => <span key={line}>{line}</span>)}</address>
               <div className="gurdwara-actions">
-                <a className="button button-blue" href={directionsUrl(gurdwara.address)} target="_blank" rel="noopener noreferrer">Get Directions</a>
-                <a className="button button-outline" href={safeExternalUrl(gurdwara.website)} target="_blank" rel="noopener noreferrer">Official Website</a>
+                <a className="button button-blue" href={directionsUrl(gurdwara.address)} target="_blank" rel="noopener noreferrer">Get directions</a>
+                <a className="button button-outline" href={safeExternalUrl(gurdwara.website)} target="_blank" rel="noopener noreferrer">Official website</a>
               </div>
             </div>
 
             <div className="gurdwara-schedule">
-              <h3>Main Weekly Divans</h3>
+              <h3>Weekly divans</h3>
               {gurdwara.divans.map((divan) => (
                 <div className="gurdwara-day" key={divan.day}>
                   <h4>{divan.day}</h4>

@@ -97,12 +97,11 @@ function Gallery() {
 
     return (
         <main className="gallery-page">
-            <section className="gallery-heading">
-                <p className="gallery-eyebrow">SSAN PHOTO GALLERY</p>
-                <h1>Moments from our community</h1>
+            <section className="page-hero">
+                <h1>Photo gallery</h1>
                 <p>
-                    A look back at events, celebrations, seva,
-                    conversations, and time spent together.
+                    Photos from SSAN events, Gurdwara visits, seva,
+                    and time spent together.
                 </p>
             </section>
 
@@ -122,9 +121,6 @@ function Gallery() {
                 !error &&
                 photos.length === 0 && (
                     <div className="gallery-empty">
-                        <p className="gallery-eyebrow">
-                            PHOTO GALLERY
-                        </p>
                         <h2>Photos coming soon.</h2>
                         <p>
                             Check back as we add moments from the
@@ -183,7 +179,7 @@ function Gallery() {
                         onClick={loadMorePhotos}
                         disabled={loadingMore}
                     >
-                        {loadingMore ? 'Loading...' : 'Load More'}
+                        {loadingMore ? 'Loading...' : 'Load more'}
                     </button>
                     {loadMoreError && (
                         <p className="gallery-state-error" role="alert">
