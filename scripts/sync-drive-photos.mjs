@@ -7,7 +7,9 @@
   Supabase "gallery" bucket with a small grid thumbnail (drive/thumbs/) and
   published; gallery photos that are not in
   the folder, including any uploaded by hand, are deleted. Photos are
-  ordered newest upload first. Drive originals are only read, never changed.
+  ordered newest upload first. A photo replaced in Drive ("Manage versions"
+  -> "Upload new version", e.g. to fix its rotation) is re-imported in the
+  same place. Drive originals are only read, never changed.
 
   Runs from .github/workflows/sync-drive-photos.yml. Required environment:
     GOOGLE_SERVICE_ACCOUNT_JSON  full JSON key of the Drive service account
@@ -83,7 +85,7 @@ async function driveFetch(token, url) {
 
 const FOLDER_TYPE = 'application/vnd.google-apps.folder'
 const SHORTCUT_TYPE = 'application/vnd.google-apps.shortcut'
-const FILE_FIELDS = 'id, name, mimeType, description, createdTime, thumbnailLink'
+const FILE_FIELDS = 'id, name, mimeType, description, createdTime, thumbnailLink, md5Checksum, headRevisionId'
 const MAX_FOLDER_DEPTH = 8
 
 async function listChildren(token, parentId) {
@@ -222,6 +224,11 @@ async function downloadImage(token, file) {
 function supabaseError(error) {
   const keyError = supabaseKeyError(error)
   if (keyError) return keyError
+  if (/drive_version/.test(error.message)) {
+    return new Error(
+      'The gallery table is missing the drive_version column. Run docs/UPDATE-2026-12.sql in Supabase first.'
+    )
+  }
   if (/drive_file_id|is_published/.test(error.message)) {
     return new Error(
       'The gallery table is missing the sync columns. Run docs/GALLERY-DRIVE-SYNC.sql in Supabase first.'
@@ -233,7 +240,7 @@ function supabaseError(error) {
 async function getGalleryRows() {
   const { data, error } = await supabase
     .from('gallery_photos')
-    .select('id, image_path, caption, display_order, is_published, drive_file_id')
+    .select('id, image_path, caption, display_order, is_published, drive_file_id, drive_version')
   if (error) throw supabaseError(error)
   return data
 }
@@ -243,8 +250,22 @@ function captionFrom(file) {
   return description ? description.slice(0, 300) : null
 }
 
-function thumbPath(driveId) {
-  return `${THUMB_DIR}/${driveId}.jpg`
+// Which version of the Drive file this is; changes when a new version is
+// uploaded, not when it is renamed or its description edited.
+function versionOf(file) {
+  return file.md5Checksum || file.headRevisionId || ''
+}
+
+// The first copy of a photo is drive/<id>.jpg; a replacement gets a new name
+// (drive/<id>-<version>.jpg) so browsers do not keep showing the old one.
+function photoPath(file, replacing = false) {
+  const suffix = replacing && versionOf(file) ? `-${versionOf(file).slice(0, 10)}` : ''
+  return `drive/${file.id}${suffix}.jpg`
+}
+
+// The grid thumbnail beside a photo: drive/thumbs/<same name>.
+function thumbFor(imagePath) {
+  return imagePath.replace(/^drive\//, `${THUMB_DIR}/`)
 }
 
 function webJpeg(original, edge, quality) {
@@ -264,21 +285,21 @@ async function uploadJpeg(path, buffer) {
   if (error) throw error
 }
 
-async function listThumbIds() {
+async function listThumbNames() {
   const ids = new Set()
   for (let offset = 0; ; offset += 1000) {
     const { data, error } = await supabase.storage.from(BUCKET).list(THUMB_DIR, { limit: 1000, offset })
     if (error) throw supabaseError(error)
-    data.forEach((item) => ids.add(item.name.replace(/\.jpg$/, '')))
+    data.forEach((item) => ids.add(item.name))
     if (data.length < 1000) return ids
   }
 }
 
 // Photos synced before thumbnails existed get one on the next run.
-async function addThumbnail(token, file) {
+async function addThumbnail(token, file, row) {
   const original = await downloadImage(token, file)
   if (!original) return false
-  await uploadJpeg(thumbPath(file.id), await webJpeg(original, THUMB_EDGE, THUMB_QUALITY))
+  await uploadJpeg(thumbFor(row.image_path), await webJpeg(original, THUMB_EDGE, THUMB_QUALITY))
   return true
 }
 
@@ -290,9 +311,9 @@ async function importFile(token, file, displayOrder) {
   }
 
   const jpeg = await webJpeg(original, MAX_EDGE, JPEG_QUALITY)
-  const path = `drive/${file.id}.jpg`
+  const path = photoPath(file)
   await uploadJpeg(path, jpeg)
-  await uploadJpeg(thumbPath(file.id), await webJpeg(original, THUMB_EDGE, THUMB_QUALITY))
+  await uploadJpeg(thumbFor(path), await webJpeg(original, THUMB_EDGE, THUMB_QUALITY))
 
   const { data: { publicUrl } } = supabase.storage.from(BUCKET).getPublicUrl(path)
 
@@ -304,14 +325,46 @@ async function importFile(token, file, displayOrder) {
     display_order: displayOrder,
     is_published: true,
     drive_file_id: file.id,
+    drive_version: versionOf(file) || null,
   })
 
   if (insertError) {
-    await supabase.storage.from(BUCKET).remove([path, thumbPath(file.id)])
+    await supabase.storage.from(BUCKET).remove([path, thumbFor(path)])
     throw supabaseError(insertError)
   }
 
   console.log(`  added: ${file.name} (${Math.round(jpeg.length / 1024)} KB)`)
+  return true
+}
+
+// A new version was uploaded in Drive: store it under a new name, point the
+// gallery row at it (same place, same caption), then delete the old copy.
+async function replaceFile(token, file, row) {
+  const original = await downloadImage(token, file)
+  if (!original) {
+    console.log(`  skip (preview not ready yet, next run): ${file.name}`)
+    return false
+  }
+
+  const path = photoPath(file, true)
+  await uploadJpeg(path, await webJpeg(original, MAX_EDGE, JPEG_QUALITY))
+  await uploadJpeg(thumbFor(path), await webJpeg(original, THUMB_EDGE, THUMB_QUALITY))
+
+  const { data: { publicUrl } } = supabase.storage.from(BUCKET).getPublicUrl(path)
+  const { error } = await supabase
+    .from('gallery_photos')
+    .update({ image_url: publicUrl, image_path: path, drive_version: versionOf(file) })
+    .eq('id', row.id)
+  if (error) throw supabaseError(error)
+
+  if (row.image_path && row.image_path !== path) {
+    const { error: storageError } = await supabase.storage
+      .from(BUCKET)
+      .remove([row.image_path, thumbFor(row.image_path)])
+    if (storageError) console.error(`  Old copy of ${file.name} could not be deleted: ${storageError.message}`)
+  }
+
+  console.log(`  replaced with new version: ${file.name}`)
   return true
 }
 
@@ -322,7 +375,7 @@ async function removeRows(rows) {
 
   const paths = rows.flatMap((row) => [
     row.image_path,
-    row.drive_file_id && thumbPath(row.drive_file_id),
+    row.drive_file_id && row.image_path && thumbFor(row.image_path),
   ]).filter(Boolean)
   if (paths.length > 0) {
     const { error: storageError } = await supabase.storage.from(BUCKET).remove(paths)
@@ -339,10 +392,10 @@ async function main() {
   console.log(`Google account: ${serviceAccount.client_email}`)
 
   const token = await getGoogleAccessToken()
-  const [{ files, folderCount, skipped }, rows, thumbIds] = await Promise.all([
+  const [{ files, folderCount, skipped }, rows, thumbNames] = await Promise.all([
     listFolderImages(token),
     getGalleryRows(),
-    listThumbIds(),
+    listThumbNames(),
   ])
 
   // Newest upload first: it leads the gallery and becomes the homepage cover.
@@ -359,11 +412,22 @@ async function main() {
     }
   }
   const toAdd = files.filter((file) => !rowByDriveId.has(file.id))
-  const needThumbs = files.filter((file) => rowByDriveId.has(file.id) && !thumbIds.has(file.id))
+  // Rows from before versions were recorded just record the current one.
+  const toReplace = files.filter((file) => {
+    const row = rowByDriveId.get(file.id)
+    return row?.drive_version && versionOf(file) && row.drive_version !== versionOf(file)
+  })
+  const replacing = new Set(toReplace.map((file) => file.id))
+  const needThumbs = files.filter((file) => {
+    const row = rowByDriveId.get(file.id)
+    return row?.image_path && !replacing.has(file.id) &&
+      !thumbNames.has(thumbFor(row.image_path).slice(THUMB_DIR.length + 1))
+  })
 
   console.log(
     `Drive folder: ${files.length} image(s) across ${folderCount} folder(s). ` +
-    `Gallery: ${rows.length} photo(s). To add: ${toAdd.length}. To remove: ${toRemove.length}.`
+    `Gallery: ${rows.length} photo(s). To add: ${toAdd.length}. To replace: ${toReplace.length}. ` +
+    `To remove: ${toRemove.length}.`
   )
   const skippedNote = describeSkipped(skipped)
   if (skippedNote) console.log(skippedNote)
@@ -381,6 +445,7 @@ async function main() {
 
   if (dryRun) {
     toAdd.forEach((file) => console.log(`  would add: ${file.name} (${file.mimeType})`))
+    toReplace.forEach((file) => console.log(`  would replace with new version: ${file.name}`))
     toRemove.forEach((row) => console.log(`  would remove: ${row.image_path || `row ${row.id}`}`))
     if (needThumbs.length) console.log(`  would add thumbnails for ${needThumbs.length} existing photo(s)`)
     return
@@ -398,6 +463,17 @@ async function main() {
     }
   }
 
+  // 1b. Photos replaced with a new version in Drive.
+  let replaced = 0
+  for (const file of toReplace.slice(0, maxPerRun)) {
+    try {
+      if (await replaceFile(token, file, rowByDriveId.get(file.id))) replaced += 1
+    } catch (error) {
+      failed += 1
+      console.error(`  FAILED to replace ${file.name}: ${error.message}`)
+    }
+  }
+
   // 2. Remove what is no longer in Drive.
   if (toRemove.length > 0) {
     await removeRows(toRemove)
@@ -408,7 +484,7 @@ async function main() {
   let thumbed = 0
   for (const file of needThumbs.slice(0, maxPerRun)) {
     try {
-      if (await addThumbnail(token, file)) thumbed += 1
+      if (await addThumbnail(token, file, rowByDriveId.get(file.id))) thumbed += 1
     } catch (error) {
       failed += 1
       console.error(`  FAILED thumbnail for ${file.name}: ${error.message}`)
@@ -424,6 +500,7 @@ async function main() {
     if (row.display_order !== position.get(driveId)) changes.display_order = position.get(driveId)
     if (row.is_published !== true) changes.is_published = true
     if ((row.caption || null) !== captionFrom(file)) changes.caption = captionFrom(file)
+    if (!row.drive_version && versionOf(file)) changes.drive_version = versionOf(file)
     if (Object.keys(changes).length === 0) continue
 
     const { error } = await supabase.from('gallery_photos').update(changes).eq('id', row.id)
@@ -437,12 +514,12 @@ async function main() {
 
   const left = toAdd.length - Math.min(toAdd.length, maxPerRun)
   console.log(
-    `Done: ${added} added, ${toRemove.length} removed, ${updated} updated` +
+    `Done: ${added} added, ${replaced} replaced, ${toRemove.length} removed, ${updated} updated` +
     (failed ? `, ${failed} failed (retried next run)` : '') +
     (left ? `; ${left} more to add on later runs.` : '.')
   )
 
-  if (failed > 0 && added === 0 && updated === 0 && thumbed === 0 && toRemove.length === 0) process.exitCode = 1
+  if (failed > 0 && added === 0 && replaced === 0 && updated === 0 && thumbed === 0 && toRemove.length === 0) process.exitCode = 1
 }
 
 main().catch((error) => {

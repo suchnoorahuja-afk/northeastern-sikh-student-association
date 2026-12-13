@@ -54,3 +54,17 @@ export function isCurrentOrUpcomingEvent(dateString) {
 
   return eventDate >= today
 }
+
+export async function getEvent(id) {
+  const { data, error } = await supabase
+    .from('events')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle()
+
+  if (error) {
+    throw error
+  }
+
+  return data
+}

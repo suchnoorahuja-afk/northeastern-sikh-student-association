@@ -71,6 +71,9 @@ function RouteMetadata() {
   useEffect(() => {
     const normalizedPath =
       pathname === '/' ? '/' : pathname.replace(/\/+$/, '')
+    // Event pages set their own title (src/pages/EventPage.jsx).
+    if (normalizedPath.startsWith('/events/')) return
+
     const isAdmin = normalizedPath === '/admin'
     const metadata = isAdmin
       ? privateMetadata

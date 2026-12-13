@@ -8,6 +8,8 @@ import MemberArchiveAdmin from './admin/MemberArchiveAdmin'
 import InvolvementAdmin from './admin/InvolvementAdmin'
 import GalleryAdmin from './admin/GalleryAdmin'
 import PagesAdmin from './admin/PagesAdmin'
+import AnnouncementAdmin from './admin/AnnouncementAdmin'
+import { getAnnouncement } from '../lib/announcement'
 import { usePageVisibility } from '../lib/sitePages'
 import './admin/AdminShell.css'
 
@@ -18,6 +20,7 @@ const ADMIN_SECTIONS = [
     { id: 'archive', label: 'Member Archive', path: '/archive', component: MemberArchiveAdmin },
     { id: 'involvement', label: 'Get Involved', path: '/applications', component: InvolvementAdmin },
     { id: 'gallery', label: 'Photo Gallery', path: '/gallery', component: GalleryAdmin },
+    { id: 'announcement', label: 'Announcement', component: AnnouncementAdmin },
     { id: 'pages', label: 'Pages', component: PagesAdmin },
 ]
 
@@ -38,6 +41,7 @@ function Admin() {
     const [involvementCount, setInvolvementCount] =
         useState(0)
     const [galleryCount, setGalleryCount] = useState(0)
+    const [announcementOn, setAnnouncementOn] = useState(false)
     const { hidden: hiddenPages } = usePageVisibility()
 
     useEffect(() => {
@@ -125,6 +129,10 @@ function Admin() {
             involvementResult.count || 0
         )
         setGalleryCount(galleryResult.count || 0)
+
+        getAnnouncement()
+            .then((data) => setAnnouncementOn(Boolean(data?.is_active)))
+            .catch(() => setAnnouncementOn(false))
     }
 
     async function handleLogin(event) {
@@ -236,6 +244,7 @@ function Admin() {
         archive: archiveCount,
         involvement: involvementCount,
         gallery: galleryCount,
+        announcement: announcementOn ? 'On' : '',
         pages: hiddenPages.size ? `${hiddenPages.size} hidden` : '',
     }
     const current =

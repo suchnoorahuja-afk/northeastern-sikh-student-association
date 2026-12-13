@@ -23,6 +23,8 @@ It covers events from August 1 of the current academic year to six months ahead.
 Things to know:
 
 - Repeating events (for example weekly Simran) appear once for each date.
+- Every event has its own page to share, for example `northeasternsikhs.org/events/42-gurpurab-kirtan`. The title on the Schedule links to it. Shared in Instagram, iMessage or WhatsApp it shows the event's title, date and place.
+- Visitors can subscribe to all events from the Schedule page (Google Calendar, Apple or Outlook), or add one event with **Add to Google Calendar** / **Apple / Outlook**. The subscription feed is `northeasternsikhs.org/calendar.ics`. It lists what's on the website, so Private events never appear. Apple and Outlook check it every hour or so; Google Calendar can take up to a day.
 - Times are shown in Boston time, for example `6:30 – 8 PM`. All-day events show `All day`; events spanning several days show the last day.
 - The category filter buttons on the Schedule page are built from whatever categories the events use. Keep spellings consistent (`Seva`, not `seva` and `Service`).
 - **Admin → Schedule** shows what's live, but events can't be changed there. Anything changed there would be undone by the next sync.
@@ -34,6 +36,8 @@ Things to know:
   - **Only list what would change**: a dry run that changes nothing.
 - The script signs in to Google as the same service account as the photo sync, `ssan-photo-sync@ssan-website.iam.gserviceaccount.com`, with read-only calendar access. The calendar is shared with it as **See all event details**.
 - Each website event in the `events` table records the calendar event it came from in `gcal_event_id`. Database setup: `docs/CALENDAR-SYNC.sql`.
+- Besides the readable `time`, the sync stores exact times for calendar apps: `starts_at`/`ends_at` for timed events, `end_date` (last day) for all-day ones. Column setup: `docs/UPDATE-2026-12.sql`. Events without them count as all-day.
+- The feed (`api/calendar.js`) and event preview cards (`api/event-page.js`) are Vercel functions; `vercel.json` maps `/calendar.ics` and `/events/…` to them. They read the database with the website's public key. If the Schedule page is hidden (Admin → Pages), the feed is empty and previews are plain.
 - Skipped: events marked Private, cancelled events, events without a title, and Google's out-of-office, focus-time and working-location entries.
 
 **Empty calendar:** if the calendar has no events in range, the website shows none either, and the Schedule page says nothing is scheduled. If the calendar is unshared or deleted, Google reports it as not found and the sync stops without changing anything.

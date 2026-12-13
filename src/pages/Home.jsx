@@ -10,6 +10,7 @@ import {
   formatGazetteDate,
 } from '../lib/gazettes'
 import { getGalleryPhotoPage, thumbnailProps } from '../lib/gallery'
+import { eventPath } from '../lib/calendarFiles'
 import { safeExternalUrl } from '../lib/externalUrls'
 import NoEvents from '../components/NoEvents'
 import PageLink from '../components/PageLink'
@@ -280,7 +281,9 @@ function Home() {
                     {event.category && (
                       <p className="ed-category">{event.category}</p>
                     )}
-                    <h3>{event.title}</h3>
+                    <h3>
+                      <Link to={eventPath(event)} className="cal-title-link">{event.title}</Link>
+                    </h3>
                     <p className="hp-event-meta">
                       {[event.time || 'Time to be announced', event.location]
                         .filter(Boolean)

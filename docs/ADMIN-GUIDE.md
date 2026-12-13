@@ -20,7 +20,7 @@ If access is denied, ask a current Supabase organization administrator to verify
 
 ## Schedule
 
-Events come from the SSAN Events Google Calendar, not from the admin site. Add, edit or delete an event in the calendar and the website follows within an hour. Events marked Private are left off. In an event's description, a line such as `Category: Seva` sets its category, and the first link becomes its "Event details" button. The admin **Schedule** section shows what is live. See [CALENDAR-SYNC.md](CALENDAR-SYNC.md).
+Events come from the SSAN Events Google Calendar, not from the admin site. Add, edit or delete an event in the calendar and the website follows within an hour. Events marked Private are left off. In an event's description, a line such as `Category: Seva` sets its category, and the first link becomes its "Event details" button. The admin **Schedule** section shows what is live. Each event has its own shareable page, and visitors can subscribe to the whole calendar from the Schedule page. See [CALENDAR-SYNC.md](CALENDAR-SYNC.md).
 
 ## Sikh Gazette
 
@@ -57,6 +57,14 @@ Photos come from the SSAN Website Photos folder in Google Drive, not from the ad
 Add or edit the title, description, link, deadline/status, and other requested details. Use the arrow controls to set public order. Close an opportunity when applications should stop without removing its history; delete only when the listing should be removed entirely.
 
 Test every submitted link in a new tab. Do not publish private forms, edit links, or documents that require unintended permissions.
+
+## Announcement
+
+A one-line banner across the top of every page for news that shouldn't be missed: a room change, this week's Gurpurab program, applications closing. Write the message (up to 240 characters), optionally add an `https://` link (shown as "Details"), and click **Show on website**. **Turn banner off** when it's no longer current. Visitors can close the banner; a new or edited message shows again. Created by [UPDATE-2026-12.sql](UPDATE-2026-12.sql).
+
+## Visitor numbers
+
+Visits are counted with Vercel Web Analytics: no cookies, no personal data. See them in the Vercel dashboard → the project → **Analytics** (it must be enabled there once).
 
 ## Pages
 

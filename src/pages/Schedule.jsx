@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import {
   getEvents,
   formatEventDate,
@@ -6,6 +7,9 @@ import {
 } from '../lib/events'
 import { safeExternalUrl } from '../lib/externalUrls'
 import NoEvents from '../components/NoEvents'
+import EventActions from '../components/EventActions'
+import CalendarSubscribe from '../components/CalendarSubscribe'
+import { eventPath } from '../lib/calendarFiles'
 
 const ALL = 'All events'
 
@@ -51,13 +55,16 @@ function EventRow({ event, past = false }) {
 
       <div className="cal-body">
         {event.category && <p className="ed-category">{event.category}</p>}
-        <h3>{event.title}</h3>
+        <h3>
+          <Link to={eventPath(event)} className="cal-title-link">{event.title}</Link>
+        </h3>
         {event.description && <p className="cal-description">{event.description}</p>}
         {eventLink && (
           <a href={eventLink} target="_blank" rel="noreferrer" className="ed-link">
             Event details
           </a>
         )}
+        {!past && <EventActions event={event} />}
       </div>
 
       <dl className="cal-facts">
@@ -128,7 +135,12 @@ function Schedule() {
 
         {error && <p className="ed-status ed-status-error" role="alert">{error}</p>}
 
-        {!loading && !error && events.length === 0 && <NoEvents />}
+        {!loading && !error && events.length === 0 && (
+          <>
+            <NoEvents />
+            <CalendarSubscribe />
+          </>
+        )}
 
         {!loading && !error && events.length > 0 && (
           <>
@@ -171,6 +183,8 @@ function Schedule() {
                 </ol>
               </section>
             ))}
+
+            <CalendarSubscribe />
 
             {past.length > 0 && (
               <section className="cal-past">

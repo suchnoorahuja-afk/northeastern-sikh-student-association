@@ -14,6 +14,7 @@ Everything in the folder is public.
 |---|---|
 | Add a photo | Upload it to the **SSAN Website Photos** folder. It's on the website within about an hour. |
 | Remove a photo | Delete it from the Drive folder. It comes off the website at the next sync. |
+| Fix a photo (for example one that's sideways) | Edit the photo on your computer, then in Drive right-click the file → **File information → Manage versions → Upload new version**. The website swaps in the new version at the next sync and keeps it in the same place. (Uploading it as a new file instead makes it the newest photo.) |
 | Caption a photo | In Drive, right-click the file → **File information → Details**, and add a **Description**. The website picks it up at the next sync. |
 | Publish right away | On GitHub: **Actions → Sync Drive photos to gallery → Run workflow**. |
 
@@ -31,6 +32,7 @@ Things to know:
   - **Allow an empty folder to clear the gallery**: see *Safety* below.
 - The script signs in to Google as the service account `ssan-photo-sync@ssan-website.iam.gserviceaccount.com` (Google Cloud project `ssan-website`). That account has **Viewer** access to the Drive folder only.
 - New photos are uploaded to the Supabase `gallery` bucket as `drive/<Drive file ID>.jpg`, with an 800 px copy at `drive/thumbs/<Drive file ID>.jpg` that the photo grids load, and added to `gallery_photos` with `drive_file_id` set. Removed photos (and their thumbnails) are deleted from both the table and the bucket. Photos synced before thumbnails existed get one on the next run; until then the grids show the full photo.
+- Each photo records the version of the Drive file it came from in `drive_version` (the file's checksum). When a new version is uploaded in Drive, the next run stores it as `drive/<Drive file ID>-<version>.jpg` (a new name, so browsers don't keep the old one), points the row at it and deletes the old copy. Renaming a file or editing its description doesn't count as a new version. Column setup: `docs/UPDATE-2026-12.sql`.
 - Each run adds at most 40 photos. Bigger uploads finish over the following runs.
 - Database setup: `docs/GALLERY-DRIVE-SYNC.sql`. Visitors can only read rows where `is_published = true`. The `gallery_drive_imports` table it creates is no longer used by the mirror.
 

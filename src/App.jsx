@@ -11,19 +11,25 @@ import {
   Route,
   Link,
   NavLink,
+  useLocation,
+  useNavigationType,
 } from 'react-router-dom'
 
 import './App.css'
 import './editorial.css'
 
 import Home from './pages/Home'
+import { Analytics } from '@vercel/analytics/react'
+
 import RouteMetadata from './components/RouteMetadata'
+import AnnouncementBar from './components/AnnouncementBar'
 import PageGate from './components/PageGate'
 import PageLink from './components/PageLink'
 import PageVisibilityProvider from './components/PageVisibilityProvider'
 import { SITE_PAGES, usePageVisibility } from './lib/sitePages'
 
 const Schedule = lazy(() => import('./pages/Schedule'))
+const EventPage = lazy(() => import('./pages/EventPage'))
 const Gurdwaras = lazy(() => import('./pages/Gurdwaras'))
 const EBoard = lazy(() => import('./pages/EBoard'))
 const Gazette = lazy(() => import('./pages/Gazette'))
@@ -33,6 +39,19 @@ const Applications = lazy(() => import('./pages/Applications'))
 const About = lazy(() => import('./pages/About'))
 const Admin = lazy(() => import('./pages/Admin'))
 const NotFound = lazy(() => import('./pages/NotFound'))
+
+// Opening a page by a link starts at its top; Back and Forward keep the
+// browser's own position, and #section links scroll to their section.
+function ScrollToTop() {
+  const { pathname, hash } = useLocation()
+  const navigationType = useNavigationType()
+
+  useEffect(() => {
+    if (navigationType !== 'POP' && !hash) window.scrollTo(0, 0)
+  }, [pathname, hash, navigationType])
+
+  return null
+}
 
 function SiteLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -64,6 +83,9 @@ function SiteLayout() {
   return (
     <>
       <RouteMetadata />
+      <ScrollToTop />
+
+      <AnnouncementBar />
 
       <header className="site-header">
         <nav className="navbar">
@@ -135,6 +157,11 @@ function SiteLayout() {
         <Route
           path="/schedule"
           element={<PageGate page="schedule"><Schedule /></PageGate>}
+        />
+
+        <Route
+          path="/events/:slug"
+          element={<PageGate page="schedule"><EventPage /></PageGate>}
         />
 
         <Route path="/gurdwaras" element={<PageGate page="gurdwaras"><Gurdwaras /></PageGate>} />
@@ -254,6 +281,8 @@ function App() {
       <PageVisibilityProvider>
         <SiteLayout />
       </PageVisibilityProvider>
+      {/* Visitor counts: Vercel dashboard -> Analytics. No cookies. */}
+      <Analytics />
     </BrowserRouter>
   )
 }

@@ -439,3 +439,35 @@
         transition: none;
     }
 }
+
+/* Announcement editor */
+.admin-shell .admin-announcement-form {
+    max-width: 680px;
+    margin-top: 22px;
+}
+
+.admin-field-hint {
+    color: var(--ink-muted, #6e6562);
+    font-size: 13px;
+    font-weight: 400;
+}
+
+.admin-announcement-preview .admin-field-hint {
+    margin: 0 0 6px;
+}
+
+.admin-announcement-preview .announcement-bar {
+    border-radius: 4px;
+}
+
+.admin-announcement-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.admin-shell .admin-announcement-form .admin-message,
+.admin-shell .admin-announcement-form .admin-error-message {
+    margin: 0;
+    text-align: left;
+}

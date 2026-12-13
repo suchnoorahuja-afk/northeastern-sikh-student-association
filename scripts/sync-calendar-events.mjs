@@ -40,7 +40,12 @@ import {
 const TIME_ZONE = 'America/New_York'
 const MONTHS_AHEAD = 6
 const SKIPPED_EVENT_TYPES = new Set(['outOfOffice', 'focusTime', 'workingLocation'])
-const FIELDS = ['event_date', 'title', 'time', 'location', 'category', 'description', 'link']
+const FIELDS = [
+  'event_date', 'title', 'time', 'location', 'category', 'description', 'link',
+  // Exact times for calendar apps (docs/UPDATE-2026-12.sql).
+  'starts_at', 'ends_at', 'end_date',
+]
+const TIMESTAMP_FIELDS = new Set(['starts_at', 'ends_at'])
 
 const dryRun = process.env.SYNC_DRY_RUN === '1'
 const calendarId = requireEnv('GOOGLE_CALENDAR_ID')
@@ -91,24 +96,34 @@ function addDays(isoDate, days) {
   return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10)
 }
 
-// { event_date, time } for the website, e.g. "6:30 – 8 PM" or "All day".
+// { event_date, time } for the website, e.g. "6:30 – 8 PM" or "All day",
+// plus exact times: starts_at/ends_at for timed events, end_date (last day)
+// for all-day ones.
 function whenFor(event) {
   if (event.start?.date) {
     const lastDay = addDays(event.end?.date || event.start.date, -1)
     return {
       event_date: event.start.date,
       time: lastDay > event.start.date ? `All day, through ${shortDate(lastDay)}` : 'All day',
+      starts_at: null,
+      ends_at: null,
+      end_date: lastDay > event.start.date ? lastDay : event.start.date,
     }
   }
 
+  const exact = {
+    starts_at: new Date(event.start.dateTime).toISOString(),
+    ends_at: event.end?.dateTime ? new Date(event.end.dateTime).toISOString() : null,
+    end_date: null,
+  }
   const start = bostonParts(new Date(event.start.dateTime))
-  if (!event.end?.dateTime) return { event_date: start.date, time: clock(start) }
+  if (!event.end?.dateTime) return { event_date: start.date, time: clock(start), ...exact }
 
   const end = bostonParts(new Date(event.end.dateTime))
   const samePeriod = (start.hour < 12) === (end.hour < 12)
   let time = `${clock(start, !samePeriod)} – ${clock(end)}`
   if (end.date !== start.date) time += ` (ends ${shortDate(end.date)})`
-  return { event_date: start.date, time }
+  return { event_date: start.date, time, ...exact }
 }
 
 /* ---------- Description: plain text, category and link ---------- */
@@ -226,6 +241,11 @@ function websiteEventFrom(event) {
 function supabaseError(error) {
   const keyError = supabaseKeyError(error)
   if (keyError) return keyError
+  if (/starts_at|ends_at|end_date/.test(error.message)) {
+    return new Error(
+      'The events table is missing the exact-time columns. Run docs/UPDATE-2026-12.sql in Supabase first.'
+    )
+  }
   if (/gcal_event_id/.test(error.message)) {
     return new Error(
       'The events table is missing the sync column. Run docs/CALENDAR-SYNC.sql in Supabase first.'
@@ -242,10 +262,16 @@ async function getWebsiteEvents() {
   return data
 }
 
+// Supabase returns timestamps as "…+00:00", so compare those as instants.
+function sameValue(field, a, b) {
+  if (TIMESTAMP_FIELDS.has(field) && a && b) return Date.parse(a) === Date.parse(b)
+  return (a ?? '') === (b ?? '')
+}
+
 function changedFields(row, wanted) {
   const changes = {}
   for (const field of FIELDS) {
-    if ((row[field] ?? '') !== (wanted[field] ?? '')) changes[field] = wanted[field]
+    if (!sameValue(field, row[field], wanted[field])) changes[field] = wanted[field]
   }
   return changes
 }

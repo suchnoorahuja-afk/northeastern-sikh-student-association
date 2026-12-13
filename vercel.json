@@ -15,7 +15,15 @@
   ],
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/calendar.ics",
+      "destination": "/api/calendar"
+    },
+    {
+      "source": "/events/:slug",
+      "destination": "/api/event-page?slug=:slug"
+    },
+    {
+      "source": "/((?!api/).*)",
       "destination": "/"
     }
   ]
